@@ -55,7 +55,7 @@ def stack_dir(explicit: Optional[str]) -> Path:
     """Where the stack lives: ``--dir``, else ``DOCSGPT_HOME``, else the default home (never a checkout)."""
     if explicit:
         return Path(explicit).expanduser().resolve()
-    configured = os.environ.get(paths.HOME_ENV)
+    configured = os.environ.get(paths.HOME_ENV) or os.environ.get(paths.LEGACY_HOME_ENV)
     if configured:
         return Path(configured).expanduser().resolve()
     return paths.default_home()

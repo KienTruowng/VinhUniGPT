@@ -34,7 +34,7 @@ from docsgpt.streaming.sse_keepalive import with_sse_keepalive
 
 logger = logging.getLogger(__name__)
 
-drafter_ns = Namespace("drafter", description="Draft with DocsGPT", path="/api")
+drafter_ns = Namespace("drafter", description="Draft with VinhGPT", path="/api")
 
 _SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 
@@ -61,7 +61,7 @@ def _user_id() -> Optional[str]:
 class DrafterConfig(Resource):
     @api.doc(
         description=(
-            "Whether Draft with DocsGPT is offered to the caller, and the model it runs on (the task model). "
+            "Whether Draft with VinhGPT is offered to the caller, and the model it runs on (the task model). "
             'Returns {"enabled", "model": {"id", "display_name"} | null, "reason": "disabled" | "no_model" | null}.'
         ),
         responses={200: "The drafter's config", 401: "Not signed in"},
@@ -193,7 +193,7 @@ class DrafterTurnCancel(Resource):
 class DrafterTopicsStatus(Resource):
     @api.doc(
         description=(
-            "Whether Draft with DocsGPT suggests Insights topics for an agent from its conversations: Insights "
+            "Whether Draft with VinhGPT suggests Insights topics for an agent from its conversations: Insights "
             "sorts them (on this server and for the agent) and it had enough in the last 30 days. Returns "
             "{\"available\", \"conversations\", \"needed\", \"reason\"}; reason is disabled (the drafter is "
             "off), off_on_this_instance or turned_off_for_this_agent (Insights is off), with conversations 0 and "
@@ -231,7 +231,7 @@ class DrafterTopicsStatus(Resource):
 class DrafterAgentGaps(Resource):
     @api.doc(
         description=(
-            "An agent's gap summary from Insights for Draft with DocsGPT's improve screen: expected gaps per topic "
+            "An agent's gap summary from Insights for Draft with VinhGPT's improve screen: expected gaps per topic "
             "and gap type over the last 30 days, the most first, read from the decision model's labels (no model "
             "call). Returns {\"available\", \"reason\", \"conversations\", \"needed\", \"days\", \"rows\": "
             "[{\"topic\", \"gap_type\", \"expected\", \"turns\", \"previous\"}]}: at most 10 rows, each with at "

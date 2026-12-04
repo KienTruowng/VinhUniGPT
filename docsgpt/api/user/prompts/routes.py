@@ -428,7 +428,7 @@ class CheckPrompt(Resource):
 
     @api.expect(check_prompt_model)
     @api.doc(
-        description="Check a prompt's text without a model: blanks left in, lines DocsGPT already adds to a "
+        description="Check a prompt's text without a model: blanks left in, lines VinhGPT already adds to a "
         "persona, and a template that doesn't parse, runs tool variables, or lacks the Boundaries section or "
         "citation rules. Each check is a code the client words; works with the drafter off",
         responses={

@@ -280,7 +280,7 @@ def _add_deploy_commands(commands) -> None:
         parser.set_defaults(func=_deploy(handler), deploy=True)
         return parser
 
-    up = stack_command("up", "up", "install or update DocsGPT on Docker and start it")
+    up = stack_command("up", "up", "install or update the standalone stack on Docker and start it")
     up.add_argument("--expose", choices=EXPOSURES, help="who can reach it: local (default), network or domain")
     up.add_argument("--domain", help="public domain served over HTTPS by Caddy (implies --expose domain)")
     up.add_argument("--port", type=int, help="host port for the UI and API (default: 7091)")
@@ -319,7 +319,7 @@ def _add_deploy_commands(commands) -> None:
     logs.add_argument("services", nargs="*", help="services to show, e.g. backend worker")
 
     stack_command("token", "token", "print the access token (installs reachable beyond this computer)")
-    stack_command("open", "open_ui", "open DocsGPT in the browser")
+    stack_command("open", "open_ui", "open the web app in the browser")
 
     upgrade = stack_command("upgrade", "upgrade", "upgrade the package and restart the stack on the new version")
     upgrade.add_argument("--version", help="version to install (default: the latest release)")
@@ -340,7 +340,7 @@ def _add_deploy_commands(commands) -> None:
     restore.add_argument("--timeout", type=int, default=300,
                          help="seconds to wait for the API afterwards (default: 300)")
 
-    doctor = stack_command("doctor", "doctor", "check what this machine needs to run DocsGPT")
+    doctor = stack_command("doctor", "doctor", "check what this machine needs to run VinhGPT")
     doctor.add_argument("--postgres-uri", help="check this database instead of the one in .env")
     doctor.add_argument("--redis-url", help="check this Redis instead of the one in .env")
 
@@ -586,9 +586,9 @@ def _decide_server(args: argparse.Namespace) -> int:
     return server.serve(args.host, args.port, args.device)
 
 
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="docsgpt", description="DocsGPT: private AI for agents, assistants and search.")
-    parser.add_argument("--version", action="version", version=f"docsgpt {__version__}")
+def build_parser(prog: str = "docsgpt") -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog=prog, description="VinhGPT: the AI knowledge assistant for Vinh University.")
+    parser.add_argument("--version", action="version", version=f"{prog} {__version__}")
     commands = parser.add_subparsers(dest="command", metavar="<command>")
 
     _add_deploy_commands(commands)
@@ -696,11 +696,11 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Optional[Sequence[str]] = None, *, prog: str = "docsgpt") -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] in SCRIPTS:
         return _run_script(SCRIPTS[argv[0]][0], argv[1:])
-    parser = build_parser()
+    parser = build_parser(prog)
     args = parser.parse_args(argv)
     if not args.command:
         parser.print_help()
@@ -712,7 +712,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         return args.func(args)
     except DeployError as exc:
-        print(f"docsgpt: {exc}", file=sys.stderr)
+        print(f"{prog}: {exc}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         print(file=sys.stderr)

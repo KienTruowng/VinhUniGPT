@@ -108,7 +108,7 @@ jobs:
           docker compose -f deployment/docker-compose-standalone.yaml down -v
           pipx run build --wheel --outdir "$RUNNER_TEMP/dist"
           # Assigned before export, so a missing wheel fails here instead of installing from PyPI.
-          DOCSGPT_PACKAGE="$(ls "$RUNNER_TEMP"/dist/docsgpt-*.whl)"
+          DOCSGPT_PACKAGE="$(ls "$RUNNER_TEMP"/dist/vinhgpt-*.whl)"
           export DOCSGPT_PACKAGE
           # No uv is set up beforehand, so the installer's pinned uv download runs too.
           # Without a terminal the installer passes --yes to docsgpt up.

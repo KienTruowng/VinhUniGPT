@@ -1,11 +1,12 @@
-"""Where DocsGPT keeps its files.
+"""Where VinhGPT keeps its files.
 
 Three locations matter. The package directory holds code and the data that
 ships with it (prompts, model catalogs, migrations). A checkout, when the
 package is imported from one, is the directory holding ``pyproject.toml``.
 The data home is where runtime data lives: ``.env``, ``inputs``, ``indexes``.
 
-The home is ``DOCSGPT_HOME`` when set, else the checkout, else the default
+The home is ``VINHGPT_HOME`` or its legacy alias ``DOCSGPT_HOME`` when set,
+else the checkout, else the default
 home (``~/.docsgpt/server``, or ``/opt/docsgpt`` for root on Linux). That keeps
 a source checkout and the Docker image (which pins ``DOCSGPT_HOME=/app``)
 behaving as before, and gives an installed package one home no matter which
@@ -19,8 +20,10 @@ import os
 import sys
 from pathlib import Path
 
-HOME_ENV = "DOCSGPT_HOME"
-ENV_FILE_ENV = "DOCSGPT_ENV_FILE"
+HOME_ENV = "VINHGPT_HOME"
+LEGACY_HOME_ENV = "DOCSGPT_HOME"
+ENV_FILE_ENV = "VINHGPT_ENV_FILE"
+LEGACY_ENV_FILE_ENV = "DOCSGPT_ENV_FILE"
 
 
 def package_dir() -> Path:
@@ -42,19 +45,20 @@ def default_home() -> Path:
 
 
 def home_dir() -> Path:
-    """Directory for runtime data: ``DOCSGPT_HOME``, else the checkout, else the default home."""
-    configured = os.environ.get(HOME_ENV)
+    """Resolve the runtime directory, including the legacy environment alias."""
+    configured = os.environ.get(HOME_ENV) or os.environ.get(LEGACY_HOME_ENV)
     if configured:
         return Path(configured).expanduser().resolve()
     return checkout_root() or default_home()
 
 
 def env_file() -> Path:
-    """The ``.env`` file settings load: ``DOCSGPT_ENV_FILE``, else ``<home>/.env``."""
-    configured = os.environ.get(ENV_FILE_ENV)
+    """Resolve the settings file, including the legacy environment alias."""
+    setting = ENV_FILE_ENV if os.environ.get(ENV_FILE_ENV) else LEGACY_ENV_FILE_ENV
+    configured = os.environ.get(setting)
     if configured:
         path = Path(configured).expanduser()
         if not path.is_file():
-            raise FileNotFoundError(f"{ENV_FILE_ENV} is set to {path}, which is not a file")
+            raise FileNotFoundError(f"{setting} is set to {path}, which is not a file")
         return path
     return home_dir() / ".env"

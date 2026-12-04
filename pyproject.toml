@@ -3,15 +3,15 @@ requires = ["hatchling>=1.27,<2"]
 build-backend = "hatchling.build"
 
 [project]
-name = "docsgpt"
+name = "vinhgpt"
 # The version is read from docsgpt/version.py (the release workflow reads the
 # same file); bump it there.
 dynamic = ["version"]
-description = "DocsGPT backend: chat with your documents, agents, and tools."
+description = "VinhGPT, the AI knowledge assistant for Vinh University."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Arc53" }]
 keywords = ["rag", "llm", "agents", "documents", "chat", "search"]
 classifiers = [
@@ -166,6 +166,7 @@ milvus = [
 
 [project.scripts]
 docsgpt = "docsgpt.cli:main"
+vinhgpt = "vinhgpt.__main__:main"
 
 [project.urls]
 Homepage = "https://www.docsgpt.cloud/"
@@ -204,7 +205,7 @@ path = "docsgpt/version.py"
 # it, and `artifacts` admits it). Build inputs (Dockerfile, exported
 # requirements) and local runtime data stay out.
 [tool.hatch.build.targets.wheel]
-packages = ["docsgpt"]
+packages = ["docsgpt", "vinhgpt"]
 artifacts = ["docsgpt/static/**"]
 exclude = [
   "docsgpt/Dockerfile",
@@ -221,7 +222,7 @@ exclude = [
 "deployment/docker-compose-standalone.yaml" = "docsgpt/deploy/docker-compose.yaml"
 
 [tool.hatch.build.targets.sdist]
-include = ["/docsgpt", "/deployment/docker-compose-standalone.yaml"]
+include = ["/docsgpt", "/vinhgpt", "/deployment/docker-compose-standalone.yaml", "/LICENSE", "/NOTICE", "/README.md"]
 artifacts = ["docsgpt/static/**"]
 exclude = [
   "docsgpt/Dockerfile",

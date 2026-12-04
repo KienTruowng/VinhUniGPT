@@ -14,7 +14,7 @@ they pay for that has stopped (``paused``).
 
 ``GET``/``PUT /api/user/preferences`` read and set the caller's settings that
 follow them across devices, stored in ``users.tool_preferences``: the prompt
-their chats use (``chat_prompt_id``) and the model their DocsGPT jobs run on
+their chats use (``chat_prompt_id``) and the model their VinhGPT jobs run on
 (``task_model_id``: the drafter, graph extraction, the monitor judge). ``GET``
 also says whether a chat prompt was ever stored (``chat_prompt_set``), so a
 browser moves its pre-upgrade choice only to an account that holds none; the
@@ -386,7 +386,7 @@ class PreferencesResource(Resource):
             "task_model_id": fields.String(
                 required=False,
                 description=(
-                    "The model the caller's DocsGPT jobs run on (drafting, graph extraction, monitor judging): "
+                    "The model the caller's VinhGPT jobs run on (drafting, graph extraction, monitor judging): "
                     "a model the caller can use, their own custom models included; null uses the instance's. "
                     "A token needs models:write to send it"
                 ),
@@ -400,7 +400,7 @@ class PreferencesResource(Resource):
             "task_model_unavailable, task_model_error, instance_task_model_id}. chat_prompt_id is default when none was set or "
             "the stored prompt was deleted or is no longer shared with the caller. chat_prompt_set is true once a "
             "chat prompt was ever stored, default included, even when it now reads as default. task_model_id is "
-            "the model the caller's DocsGPT jobs run on, null when they picked none or can no longer use it; "
+            "the model the caller's VinhGPT jobs run on, null when they picked none or can no longer use it; "
             "task_model_unavailable is true when a choice is stored that can no longer run (a disabled or "
             "deleted model): the instance's runs meanwhile, the stored one again if it comes back, until a PUT "
             "with task_model_id null clears it. task_model_error is {model_id, code, at} when the task model that runs now "
@@ -448,7 +448,7 @@ class PreferencesResource(Resource):
     @api.expect(preferences_model)
     @api.doc(
         description=(
-            "Set the prompt the caller's chats use, the model their DocsGPT jobs run on, or both; send at "
+            "Set the prompt the caller's chats use, the model their VinhGPT jobs run on, or both; send at "
             "least one. Answers {success} with chat_prompt_id and applied when a chat prompt was sent, and "
             "task_model_id when one was. With only_if_unset and a chat prompt already stored, the chat prompt "
             "is not written, applied is false and chat_prompt_id is the stored one as GET reads it. 400 for a "

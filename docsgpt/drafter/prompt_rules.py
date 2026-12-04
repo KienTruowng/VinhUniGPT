@@ -120,7 +120,7 @@ breaks too), long enough that it occurs exactly once.
 - replace: its new text; '' deletes it. To insert, find a nearby passage (an anchor) and replace it with itself \
 plus the new text.
 - Edits must not overlap: no two finds may share any text.
-- reason: one short sentence the user reads next to the change, e.g. "DocsGPT already adds the date."
+- reason: one short sentence the user reads next to the change, e.g. "VinhGPT already adds the date."
 Keep each edit small and separate, so the user can accept or reject it on its own. If nothing needs to change, \
 send no edits and say why in your message."""
 

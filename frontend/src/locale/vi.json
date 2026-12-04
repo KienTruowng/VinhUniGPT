@@ -34,17 +34,23 @@
     "account": "Tài khoản",
     "accountDisabled": "Tài khoản của bạn đã bị vô hiệu hóa. Hãy liên hệ quản trị viên.",
     "notAuthorized": "Tài khoản của bạn chưa có quyền truy cập không gian này. Hãy dùng tài khoản khác hoặc liên hệ quản trị viên.",
-    "signInToContinue": "Đăng nhập để tiếp tục sử dụng VinhUniGPT.",
+    "signInToContinue": "Đăng nhập để tiếp tục sử dụng VinhGPT.",
     "signInWith": "Đăng nhập qua {{provider}}",
     "signInWithSSO": "Đăng nhập một lần (SSO)",
     "signOut": "Đăng xuất"
   },
   "brand": {
     "attribution": {
-      "description": "VinhUniGPT được phát triển trên nền tảng DocsGPT, dự án mã nguồn mở của Arc53.",
+      "description": "VinhGPT được phát triển trên nền tảng DocsGPT, dự án mã nguồn mở của Arc53.",
       "license": "Giấy phép MIT",
       "source": "Mã nguồn DocsGPT",
-      "title": "Về VinhUniGPT"
+      "title": "Về VinhGPT"
+    },
+    "guide": {
+      "ask": "Nêu rõ tên văn bản, điều khoản hoặc vấn đề bạn cần tra cứu. Ví dụ: “Quy chế đào tạo quy định thế nào về đăng ký học phần?”",
+      "sources": "Tải văn bản lên Kho tài liệu hoặc chọn nguồn bạn có quyền truy cập trong ô trò chuyện.",
+      "title": "Hướng dẫn sử dụng VinhGPT",
+      "verify": "Mở nguồn trích dẫn và đối chiếu với văn bản gốc trước khi áp dụng câu trả lời."
     },
     "home": {
       "assessment": "Đánh giá học tập",
@@ -53,7 +59,8 @@
       "training": "Quy chế đào tạo",
       "trainingQuestion": "Quy chế đào tạo của Trường Đại học Vinh quy định thế nào về đăng ký học phần?"
     },
-    "name": "VinhUniGPT",
+    "name": "VinhGPT",
+    "slogan": "Trợ lý tri thức thông minh Đại học Vinh",
     "university": "Trường Đại học Vinh"
   },
   "cancel": "Hủy",
@@ -231,8 +238,6 @@
       "searchingKnowledge": "Tra cứu tài liệu"
     }
   },
-  "documentation": "Tài liệu hướng dẫn DocsGPT",
-  "emailUs": "Liên hệ hỗ trợ DocsGPT",
   "errorBoundary": {
     "message": "Đã xảy ra lỗi khi hiển thị nội dung này.",
     "tryAgain": "Thử lại"
@@ -368,7 +373,7 @@
       },
       "removeFile": "Gỡ {{name}}",
       "repoUrl": "Địa chỉ kho mã nguồn",
-      "select": "Chọn cách thêm tài liệu vào VinhUniGPT",
+      "select": "Chọn cách thêm tài liệu vào VinhGPT",
       "selectFolder": "Hoặc chọn cả thư mục",
       "selectSource": "Thêm nguồn tài liệu",
       "selectedFiles": "Các tệp đã chọn",
@@ -449,7 +454,7 @@
         "dangerZone": "Thao tác không thể hoàn tác",
         "models": "Mô hình"
       },
-      "subtitle": "Tùy chỉnh giao diện, ngôn ngữ và mô hình xử lý tác vụ của VinhUniGPT.",
+      "subtitle": "Tùy chỉnh giao diện, ngôn ngữ và mô hình xử lý tác vụ của VinhGPT.",
       "taskModel": "Mô hình xử lý tác vụ",
       "taskModelDescription": "Soạn biểu mẫu, xây dựng đồ thị tri thức và chạy tác vụ giám sát. Cuộc trò chuyện dùng mô hình của trợ lý.",
       "taskModelFailed": "{{model}} không chạy được tác vụ gần nhất vì nhà cung cấp từ chối khóa API. Hãy chọn mô hình khác hoặc nhờ quản trị viên kiểm tra khóa.",
@@ -594,7 +599,7 @@
         "partial": "Đã lập chỉ mục {{indexed}} / {{total}} tệp. Giới hạn {{limit}} token.",
         "partialHint": "Chia nhỏ thư mục, chọn thư mục con hoặc bỏ các bản trùng lặp để lập chỉ mục phần còn lại."
       },
-      "subtitle": "Quản lý các tệp, trang web, wiki và nội dung đồng bộ mà VinhUniGPT có thể tra cứu và trích dẫn.",
+      "subtitle": "Quản lý các tệp, trang web, wiki và nội dung đồng bộ mà VinhGPT có thể tra cứu và trích dẫn.",
       "syncConfirmation": "Đồng bộ “{{sourceName}}”?",
       "syncConsequence": "Đồng bộ từ dịch vụ lưu trữ có thể ghi đè các chỉnh sửa trên từng đoạn trích.",
       "syncDone": "Hoàn tất",
@@ -647,9 +652,9 @@
     }
   },
   "sharedConv": {
-    "button": "Bắt đầu với VinhUniGPT",
+    "button": "Bắt đầu với VinhGPT",
     "meta": "Hãy đối chiếu câu trả lời với văn bản gốc trước khi áp dụng.",
-    "metaDescription": "Cuộc trò chuyện được chia sẻ từ VinhUniGPT.",
+    "metaDescription": "Cuộc trò chuyện được chia sẻ từ VinhGPT.",
     "subtitle": "Được tạo bằng"
   },
   "tagline": "Hãy đối chiếu câu trả lời với văn bản gốc trước khi áp dụng.",

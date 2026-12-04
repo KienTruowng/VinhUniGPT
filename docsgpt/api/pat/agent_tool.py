@@ -486,7 +486,7 @@ CATALOG: tuple[Action, ...] = (
     Action("update_prompt", "POST", "/api/update_prompt", "Replace a prompt's name and content.", {},
            {"id": _req("The prompt's id, from list_prompts."), "name": _req("Its name."), "content": _req("Its text.")}),
     Action("check_prompt", "POST", "/api/check_prompt",
-           "Check a prompt's text without a model: blanks left in, lines DocsGPT already adds, and a template "
+           "Check a prompt's text without a model: blanks left in, lines VinhGPT already adds, and a template "
            "that doesn't parse, runs tool variables, or lacks the Boundaries section or citation rules.", {},
            {"content": _req("The prompt text to check.")}),
     Action("delete_prompt", "POST", "/api/delete_prompt", "Delete a prompt.", {},
@@ -844,7 +844,7 @@ def build_actions(base_url: str, token: str, scopes: list[str], resource_filter:
                 "properties": {
                     "Authorization": {
                         "type": "string",
-                        "description": "DocsGPT personal access token",
+                        "description": "VinhGPT personal access token",
                         "value": f"Bearer {token}",
                         "filled_by_llm": False,
                         "required": True,

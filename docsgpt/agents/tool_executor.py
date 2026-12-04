@@ -1585,7 +1585,7 @@ class ToolExecutor:
             return None
         return (
             "This action needs someone to approve it, and nobody can approve it for a call made with a team "
-            "agent's API key. Ask the team to run it from the team's chat in DocsGPT instead."
+            "agent's API key. Ask the team to run it from the team's chat in VinhGPT instead."
         )
 
     def check_pause(self, tools_dict: Dict, call, llm_class_name: str) -> Optional[Dict]:

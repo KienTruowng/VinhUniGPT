@@ -879,7 +879,7 @@ export default function Navigation({ navOpen, setNavOpen }: NavigationProps) {
             </Button>
           </div>
           <div className="py-1">
-            <Help />
+            <Help onNavigate={closeNavOnMobile} />
           </div>
         </div>
       </div>

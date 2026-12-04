@@ -7467,7 +7467,7 @@ def _apply_connector_plan(
             for entry in reading.unreadable:
                 # A hidden name, a type no parser reads: not indexed, and
                 # recorded rather than taken as read. It was not downloaded.
-                failures.setdefault(entry.id, (incremental.PERMANENT, "not a file DocsGPT reads"))
+                failures.setdefault(entry.id, (incremental.PERMANENT, "file type not supported"))
         for entry in to_download:
             if (
                 entry.id not in failures and entry.id not in over_limit
@@ -8274,14 +8274,14 @@ def _ingest_connector(
             # parser reads) is not indexed: recorded, so the manifest doesn't claim it.
             taken = {os.path.relpath(str(path), temp_dir) for path in getattr(reader, "input_files", None) or []}
             passed_over = {
-                entry.path: (incremental.PERMANENT, "not a file DocsGPT reads")
+                entry.path: (incremental.PERMANENT, "file type not supported")
                 for entry in (listing.entries if listing is not None else [])
                 if entry.path not in taken and os.path.isfile(os.path.join(temp_dir, entry.path))
             }
             if reading is not None:
                 # Known from their names, so they were not downloaded either.
                 passed_over.update({
-                    entry.path: (incremental.PERMANENT, "not a file DocsGPT reads") for entry in reading.unreadable
+                    entry.path: (incremental.PERMANENT, "file type not supported") for entry in reading.unreadable
                 })
 
             # Step 4: Process documents (chunking, embedding, etc.), each

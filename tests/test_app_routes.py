@@ -43,7 +43,7 @@ class TestSwaggerDocs:
     def test_spec_stays_at_swagger_json(self, client):
         response = client.get("/swagger.json")
         assert response.status_code == 200
-        assert json.loads(response.data)["info"]["title"] == "DocsGPT API"
+        assert json.loads(response.data)["info"]["title"] == "VinhGPT API"
 
     @pytest.mark.unit
     def test_swagger_ui_survives_the_bundled_web_ui(self, app, tmp_path):

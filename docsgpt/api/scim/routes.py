@@ -71,7 +71,7 @@ _USER_RESOURCE_TYPE = {
 _USER_SCHEMA = {
     "id": _USER_URN,
     "name": "User",
-    "description": "DocsGPT user account",
+    "description": "VinhGPT user account",
     "attributes": [
         {
             "name": "userName",

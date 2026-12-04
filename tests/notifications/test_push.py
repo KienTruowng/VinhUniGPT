@@ -183,7 +183,7 @@ class TestBuildPayload:
         assert payload["url"] == "/"
         assert payload["tag"] == "docsgpt:c1"
         assert push.build_payload(kind="x", title="", body="", url="//evil", conversation_id=None)["url"] == "/"
-        assert push.build_payload(kind="x", title="", body="", url="/c/1", conversation_id=None)["title"] == "DocsGPT"
+        assert push.build_payload(kind="x", title="", body="", url="/c/1", conversation_id=None)["title"] == "VinhGPT"
 
     def test_one_notice_per_schedule_on_the_device(self):
         def tag(schedule_id):

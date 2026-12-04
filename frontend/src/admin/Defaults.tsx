@@ -315,7 +315,7 @@ export default function Defaults() {
   return (
     <div className="max-w-3xl">
       <PageToolbar
-        intro="The settings new sources and new agents start with, and the model DocsGPT's own tasks run on."
+        intro="The settings new sources and new agents start with, and the model VinhGPT uses for background tasks."
         action={
           <Button
             size="field"

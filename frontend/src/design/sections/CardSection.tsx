@@ -225,7 +225,7 @@ export default function CardSection() {
               <div className="flex items-start gap-3">
                 <Avatar size="lg" shape="circle" imgClassName="size-full" />
                 <div className="flex flex-col gap-1">
-                  <CardTitle>DocsGPT New Contact Responder</CardTitle>
+                  <CardTitle>VinhGPT New Contact Responder</CardTitle>
                   <CardDescription className="line-clamp-2">
                     This agent processes notifications about new contact form
                     submissions, extracts the name and email address, then

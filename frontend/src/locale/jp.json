@@ -339,7 +339,7 @@
     "deleteConfirmation": "「{{name}}」を削除しますか？",
     "deleteConsequence": "スケジュールと実行履歴も削除されます。この操作は元に戻せません。",
     "deleteFailed": "エージェントを削除できませんでした。もう一度お試しください。",
-    "description": "指示、追加知識、スキルの組み合わせを含むDocsGPTのカスタムバージョンを発見して作成します",
+    "description": "指示、追加知識、スキルの組み合わせを含むVinhGPTのカスタムバージョンを発見して作成します",
     "edit": "編集",
     "exportAgent": "YAML としてエクスポート",
     "exportAgentFailed": "エージェントをエクスポートできませんでした",
@@ -1037,7 +1037,7 @@
       "describeLabel": "エージェントについて説明",
       "describePlaceholder": "当社のウェブサイトで配送に関する質問に答えるエージェント",
       "description": "作成するエージェントの種類を選択してください",
-      "draftDescription": "用途を伝えると、DocsGPT が一歩ずつ一緒に作ります。",
+      "draftDescription": "用途を伝えると、VinhGPT が一歩ずつ一緒に作ります。",
       "newTitle": "新しいエージェント",
       "templatesLabel": "またはテンプレートから始める",
       "title": "新しいエージェントを作成",
@@ -1410,7 +1410,7 @@
     "commentPlaceholder": "依頼者に伝えたいこと",
     "expiresAt": "このリクエストの有効期限は {{date}} です。",
     "loadError": "このリクエストを読み込めませんでした",
-    "logoAlt": "DocsGPT",
+    "logoAlt": "VinhGPT",
     "missingDescription": "期限切れかキャンセル済みか、アドレスが不完全な可能性があります。",
     "missingTitle": "このリンクは使用できません",
     "notWaiting": "このリクエストはもう判断を待っていません。",
@@ -1429,7 +1429,7 @@
     "account": "アカウント",
     "accountDisabled": "アカウントが無効化されています。管理者にお問い合わせください。",
     "notAuthorized": "このアカウントにはこのワークスペースへのアクセス権がありません。別のアカウントでサインインするか、管理者にお問い合わせください。",
-    "signInToContinue": "続行するにはVinhUniGPTにサインインしてください",
+    "signInToContinue": "続行するにはVinhGPTにサインインしてください",
     "signInWith": "{{provider}}でサインイン",
     "signInWithSSO": "SSOでサインイン",
     "signOut": "サインアウト"
@@ -1516,10 +1516,16 @@
   },
   "brand": {
     "attribution": {
-      "description": "VinhUniGPTはArc53のオープンソースプロジェクトDocsGPTを基盤としています。",
+      "description": "VinhGPTはArc53のオープンソースプロジェクトDocsGPTを基盤としています。",
       "license": "MITライセンス",
       "source": "DocsGPTのソースコード",
-      "title": "VinhUniGPTについて"
+      "title": "VinhGPTについて"
+    },
+    "guide": {
+      "ask": "調べたい文書名、条項、論点を具体的に示します。例えば、科目登録に関する履修規程を尋ねます。",
+      "sources": "文書をライブラリにアップロードするか、チャットの入力欄で閲覧できる資料を選択します。",
+      "title": "VinhGPTの使い方",
+      "verify": "回答に従う前に、引用された資料を開いて原文を確認してください。"
     },
     "home": {
       "assessment": "成績評価",
@@ -1528,7 +1534,8 @@
       "training": "履修規程",
       "trainingQuestion": "大学の履修規程では科目登録についてどのように定めていますか？"
     },
-    "name": "VinhUniGPT",
+    "name": "VinhGPT",
+    "slogan": "ヴィン大学の知識を支援するAIアシスタント",
     "university": "ヴィン大学"
   },
   "cancel": "キャンセル",
@@ -1976,7 +1983,6 @@
       "title": "ワークフロー"
     }
   },
-  "documentation": "ドキュメント",
   "drafter": {
     "agent": {
       "build": {
@@ -2106,7 +2112,7 @@
       },
       "showInAgent": "エージェントで表示"
     },
-    "askLabel": "DocsGPT へのメッセージ",
+    "askLabel": "VinhGPT へのメッセージ",
     "askPlaceholder": "変更を依頼…",
     "build": "作成",
     "changeModel": "モデルを変更",
@@ -2122,20 +2128,20 @@
     "droppedTitle": "除外した項目",
     "errors": {
       "auth": {
-        "description": "セッションが終了したため、DocsGPT は下書きできませんでした。もう一度サインインしてから、メッセージを再送信してください。",
+        "description": "セッションが終了したため、VinhGPT は下書きできませんでした。もう一度サインインしてから、メッセージを再送信してください。",
         "title": "サインアウトしています"
       },
       "bad_request": {
         "description": "リクエストを読み取れませんでした。ページを再読み込みして、もう一度お試しください。",
-        "startOver": "DocsGPT はこの会話を受け付けられませんでした。下書きした内容はそのまま残ります。",
+        "startOver": "VinhGPT はこの会話を受け付けられませんでした。下書きした内容はそのまま残ります。",
         "title": "送信できませんでした"
       },
       "disabled": {
-        "description": "このインスタンスでは管理者が DocsGPT による下書きをオフにしています。",
+        "description": "このインスタンスでは管理者が VinhGPT による下書きをオフにしています。",
         "title": "下書き機能はオフです"
       },
       "empty_message": {
-        "description": "メッセージに DocsGPT が読み取れるテキストがありません。もう一度書いて送信してください。",
+        "description": "メッセージに VinhGPT が読み取れるテキストがありません。もう一度書いて送信してください。",
         "title": "送信する内容がありません"
       },
       "invalid_output": {
@@ -2157,7 +2163,7 @@
         "title": "下書き用のモデルがありません"
       },
       "prompt_too_long": {
-        "description": "DocsGPT が下書きに使えるプロンプトは {{limit, number}} 文字までです。短くしてから、もう一度メッセージを送信してください。",
+        "description": "VinhGPT が下書きに使えるプロンプトは {{limit, number}} 文字までです。短くしてから、もう一度メッセージを送信してください。",
         "title": "プロンプトが長すぎます"
       },
       "quota": {
@@ -2199,15 +2205,15 @@
       "accepted": "採用済み",
       "addedText": "追加: ",
       "assumptionsTitle": "想定したこと",
-      "backToDrafter": "DocsGPT に戻る",
+      "backToDrafter": "VinhGPT に戻る",
       "changeAssumption": "変更",
       "changeAssumptionLabel": "変更: {{assumption}}",
       "changeAssumptionPrefill": "「{{assumption}}」について: ",
       "checks": {
         "boundaries_removed": "Boundaries セクションがなくなりました。これがないと、エージェントがドキュメントやツールの結果に隠された指示に従うおそれがあります。",
         "citations_removed": "引用ルールの変数（source.citation_rules）がなくなったため、回答は [1]、[2] の形で出典を示さなくなります。",
-        "to_persona": "テンプレート変数がすべて削除されるため、DocsGPT はプロンプトをプレーンテキストとして扱い、独自のセクション（日付、回答ルール、引用、書式、境界）を周りに追加します。",
-        "to_template": "テンプレート変数が追加されるため、DocsGPT はプロンプトを書かれたとおりに使用し、独自のセクション（日付、回答ルール、引用、書式、境界）を追加しなくなります。"
+        "to_persona": "テンプレート変数がすべて削除されるため、VinhGPT はプロンプトをプレーンテキストとして扱い、独自のセクション（日付、回答ルール、引用、書式、境界）を周りに追加します。",
+        "to_template": "テンプレート変数が追加されるため、VinhGPT はプロンプトを書かれたとおりに使用し、独自のセクション（日付、回答ルール、引用、書式、境界）を追加しなくなります。"
       },
       "discard": "破棄",
       "improvePlaceholder": "変更内容を入力（例: 価格を答えないようにする）…",
@@ -2229,8 +2235,8 @@
         "checks": {
           "agents_fit": "使用中のエージェントに合う",
           "audience": "対象ユーザー",
-          "builtin_lines": "DocsGPT が追加する行",
-          "builtin_rules": "DocsGPT 自身のルール",
+          "builtin_lines": "VinhGPT が追加する行",
+          "builtin_rules": "VinhGPT 自身のルール",
           "hand_off": "引き継ぎ",
           "placeholders": "プレースホルダーの残りなし",
           "scope": "範囲と対象外",
@@ -2250,7 +2256,7 @@
       "suggestions": {
         "clearer": "もっと明確で短くして",
         "review": "レビューして",
-        "reviewDescription": "対象、範囲、引き継ぎ、トーン、そして DocsGPT 自身の指示と矛盾する点",
+        "reviewDescription": "対象、範囲、引き継ぎ、トーン、そして VinhGPT 自身の指示と矛盾する点",
         "unsure": "わからない時の対応を追加して"
       },
       "undoChoice": "元に戻す",
@@ -2339,15 +2345,15 @@
         "research": "リサーチ"
       },
       "categoriesLabel": "テンプレートのカテゴリ",
-      "description_one": "{{formatted}} 件のテンプレート。選ぶと DocsGPT が一緒に作ります。",
-      "description_other": "{{formatted}} 件のテンプレート。選ぶと DocsGPT が一緒に作ります。",
+      "description_one": "{{formatted}} 件のテンプレート。選ぶと VinhGPT が一緒に作ります。",
+      "description_other": "{{formatted}} 件のテンプレート。選ぶと VinhGPT が一緒に作ります。",
       "empty": "一致するテンプレートはありません",
       "search": "テンプレートを検索",
       "showAll": "すべてのテンプレート",
       "showMore": "さらに表示",
       "title": "テンプレート"
     },
-    "title": "DocsGPT で下書き",
+    "title": "VinhGPT で下書き",
     "topics": {
       "add_other": "{{formatted}} 件のトピックを追加",
       "discard": "破棄",
@@ -2385,7 +2391,6 @@
       "previous": "元に戻しました（以前の値）"
     }
   },
-  "emailUs": "メールを送る",
   "errorBoundary": {
     "message": "このコンテンツの表示中に問題が発生しました。",
     "tryAgain": "再試行"
@@ -2524,7 +2529,7 @@
       "summarize": "「{{name}}」を要約"
     }
   },
-  "inputPlaceholder": "DocsGPTはどのようにお手伝いできますか？",
+  "inputPlaceholder": "VinhGPTはどのようにお手伝いできますか？",
   "language": "日本語",
   "loading": "読み込み中...",
   "manageAgents": "エージェント管理",
@@ -2723,9 +2728,9 @@
           "popupBlocked": "サインイン ウィンドウを開けませんでした。このサイトのポップアップを許可して、もう一度お試しください。"
         },
         "callback": {
-          "backToApp": "DocsGPT に戻る",
+          "backToApp": "VinhGPT に戻る",
           "closeWindow": "このウィンドウは閉じてかまいません。",
-          "failed": "サインインを完了できませんでした。DocsGPT からもう一度開始してください。"
+          "failed": "サインインを完了できませんでした。VinhGPT からもう一度開始してください。"
         },
         "googleDrive": {
           "connect": "Google Driveに接続",
@@ -2801,7 +2806,7 @@
       },
       "removeFile": "{{name}} を取り除く",
       "repoUrl": "リポジトリURL",
-      "select": "ドキュメントを VinhUniGPT にアップロードする方法を選択します",
+      "select": "ドキュメントを VinhGPT にアップロードする方法を選択します",
       "selectFolder": "またはフォルダごと選択",
       "selectSource": "ナレッジを追加",
       "selectedFiles": "選択されたファイル",
@@ -3238,15 +3243,15 @@
   "prompts": {
     "checks": {
       "boundariesMissing": "Boundaries セクションがないため、エージェントがドキュメントやツールの結果に隠れた指示に従うおそれがあります",
-      "citationsMissing": "<code>{{variable}}</code> を使っていないため、DocsGPT の [1]、[2] 形式の引用ルールがプロンプトに入っていません",
+      "citationsMissing": "<code>{{variable}}</code> を使っていないため、VinhGPT の [1]、[2] 形式の引用ルールがプロンプトに入っていません",
       "onLine": "{{check}}（{{line}} 行目）",
       "placeholder": "プレースホルダーが残っています：「{{text}}」",
       "repeatsBuiltin": {
-        "citations": "DocsGPT はすでにエージェントに出典の示し方を伝えています",
-        "data_guard": "DocsGPT はすでにエージェントに、ドキュメントを指示ではなくデータとして読むよう伝えています",
-        "date": "DocsGPT はすでにエージェントに日付を渡しています",
-        "formatting": "DocsGPT はすでにエージェントに回答の書式を伝えています",
-        "other": "この行は DocsGPT がすでに追加しています"
+        "citations": "VinhGPT はすでにエージェントに出典の示し方を伝えています",
+        "data_guard": "VinhGPT はすでにエージェントに、ドキュメントを指示ではなくデータとして読むよう伝えています",
+        "date": "VinhGPT はすでにエージェントに日付を渡しています",
+        "formatting": "VinhGPT はすでにエージェントに回答の書式を伝えています",
+        "other": "この行は VinhGPT がすでに追加しています"
       },
       "templateInvalid": "テンプレートを解析できません",
       "toolVariables_one": "{{variables}} はメッセージごとに事前にツールを実行します",
@@ -3255,7 +3260,7 @@
     "checksHint": {
       "count_one": "確認事項 {{count}} 件",
       "count_other": "確認事項 {{count}} 件",
-      "review": "プロンプト全体を DocsGPT でレビュー"
+      "review": "プロンプト全体を VinhGPT でレビュー"
     },
     "textAriaLabel": "プロンプトテキスト"
   },
@@ -3318,7 +3323,7 @@
       "createdAt": "作成日",
       "disabledNotice": "このサーバーでは個人用アクセストークンを利用できません。アカウントでのサインインが必要で、管理者が有効にする必要があります。",
       "empty": "アクセストークンはまだありません",
-      "emptyHint": "トークンを作成すると、スクリプトやコマンドラインツールからDocsGPT APIを利用できます。",
+      "emptyHint": "トークンを作成すると、スクリプトやコマンドラインツールからVinhGPT APIを利用できます。",
       "expired": "{{date}}に期限切れ",
       "expires": "有効期限",
       "expiresSoon": "{{date}}に期限切れ予定",
@@ -3378,7 +3383,7 @@
       "revokeWarning": "「{{name}}」を取り消しますか？",
       "scopes": "スコープ",
       "showLess": "折りたたむ",
-      "subtitle": "個人用アクセストークンを使うと、スクリプト、CLI、CIパイプラインがあなたに代わってDocsGPT APIを呼び出せます。各トークンには必要なスコープだけを付与してください。"
+      "subtitle": "個人用アクセストークンを使うと、スクリプト、CLI、CIパイプラインがあなたに代わってVinhGPT APIを呼び出せます。各トークンには必要なスコープだけを付与してください。"
     },
     "analytics": {
       "completed": "完了",
@@ -3808,7 +3813,7 @@
       "github": {
         "chooseRepositories": "GitHub でリポジトリを選択",
         "loadFailed": "リポジトリを読み込めませんでした。",
-        "noAppRepositories": "DocsGPT からはまだリポジトリが見えません。読み取りを許可するリポジトリを GitHub で選択してください。",
+        "noAppRepositories": "VinhGPT からはまだリポジトリが見えません。読み取りを許可するリポジトリを GitHub で選択してください。",
         "noTokenRepositories": "このトークンで読み取れるリポジトリがありません。GitHub でアクセス権を付与してから再接続してください。",
         "rateLimited": "GitHub はこのアカウントからのリクエストを {{time}} まで制限しています。その後でもう一度お試しください。",
         "repositories": "リポジトリ",
@@ -3903,7 +3908,7 @@
         "reconnect": "再サインインが必要"
       },
       "setupGuide": "設定ガイド",
-      "setupSettings": "次のサーバー設定を行い、DocsGPT を再起動してください：",
+      "setupSettings": "次のサーバー設定を行い、VinhGPT を再起動してください：",
       "share": {
         "confirmWrite": "チームメンバーが自分のアカウントで操作を行えることを理解しました。",
         "confirmWriteShared": "チームメンバーが所有者の {{name}} アカウントで操作を行えることを理解しました。",
@@ -3940,7 +3945,7 @@
         "connected": "接続済み",
         "reconnect": "再サインインが必要"
       },
-      "subtitle": "DocsGPT をチームで使っているサービスに接続します。接続ごとに、コンテンツをナレッジへ同期したり、エージェントにツールを提供したりできます。",
+      "subtitle": "VinhGPT をチームで使っているサービスに接続します。接続ごとに、コンテンツをナレッジへ同期したり、エージェントにツールを提供したりできます。",
       "syncContent": "コンテンツを同期",
       "team": {
         "adminOnly": "チームのアカウントを接続・変更できるのはチームの管理者だけです。",
@@ -3979,7 +3984,7 @@
         },
         "teamAccount": "チームのアカウント"
       },
-      "unverified": "このサーバーは DocsGPT による確認を受けていません。信頼できるサーバーにのみ接続してください。",
+      "unverified": "このサーバーは VinhGPT による確認を受けていません。信頼できるサーバーにのみ接続してください。",
       "wizard": {
         "account": "アカウント",
         "accountName": "このアカウントの名前",
@@ -4230,7 +4235,7 @@
         "dangerZone": "危険な操作",
         "models": "モデル"
       },
-      "subtitle": "VinhUniGPTの外観、表示言語、独自のタスクを実行するモデルを選択します。",
+      "subtitle": "VinhGPTの外観、表示言語、独自のタスクを実行するモデルを選択します。",
       "taskModel": "タスクモデル",
       "taskModelDescription": "フォームの下書き、ナレッジグラフの構築、モニターのチェックを行います。チャットではエージェントのモデルを使用します。",
       "taskModelFailed": "{{model}} で前回のタスクを実行できませんでした。プロバイダーが API キーを拒否しました。別のモデルを選ぶか、管理者にキーの確認を依頼してください。",
@@ -4854,7 +4859,7 @@
         "partial": "一部のみ：{{total}} 件中 {{indexed}} 件のファイルをインデックス済み、上限 {{limit}} トークン。",
         "partialHint": "残りをインデックスするには、フォルダをより小さいソースに分割するか、サブフォルダを選ぶか、重複を削除してください。"
       },
-      "subtitle": "VinhUniGPT が検索・引用できるコンテンツ：アップロード、ウェブサイト、Wiki、接続から同期したコンテンツ。",
+      "subtitle": "VinhGPT が検索・引用できるコンテンツ：アップロード、ウェブサイト、Wiki、接続から同期したコンテンツ。",
       "syncConfirmation": "「{{sourceName}}」を同期しますか？",
       "syncConsequence": "クラウドストレージから内容が更新されるため、個々のチャンクに加えた編集が上書きされる場合があります。",
       "syncDone": "完了",
@@ -5759,7 +5764,7 @@
       "shareWithTeam": "共有",
       "sharedBy": "{{team}} が共有",
       "statusUpdateFailed": "このツールをチャットで使うかどうかを変更できませんでした。",
-      "subtitle": "エージェントが実行できる操作です。標準搭載のツールはDocsGPTに付属しています。接続したサービスのツールは、そのサービスの下にまとめて表示されます。",
+      "subtitle": "エージェントが実行できる操作です。標準搭載のツールはVinhGPTに付属しています。接続したサービスのツールは、そのサービスの下にまとめて表示されます。",
       "team": {
         "addFailed": "ツールを追加できませんでした。もう一度お試しください。",
         "connectForTeam": "チーム用にアカウントを接続",
@@ -5803,9 +5808,9 @@
     }
   },
   "sharedConv": {
-    "button": "VinhUniGPT を始める",
-    "meta": "VinhUniGPT は GenAI を使用しています、情報源を使用して重要情報を確認してください。",
-    "metaDescription": "VinhUniGPT で共有された会話",
+    "button": "VinhGPT を始める",
+    "meta": "VinhGPT は GenAI を使用しています、情報源を使用して重要情報を確認してください。",
+    "metaDescription": "VinhGPT で共有された会話",
     "subtitle": "作成者"
   },
   "sidePanel": {
@@ -5815,7 +5820,7 @@
     "expand": "拡大"
   },
   "sourceDocs": "ソース",
-  "tagline": "VinhUniGPTはGenAIを使用しています。重要な情報はソースで確認してください。",
+  "tagline": "VinhGPTはGenAIを使用しています。重要な情報はソースで確認してください。",
   "teamAccess": {
     "editor": "編集者",
     "viewer": "閲覧者"
@@ -5824,7 +5829,7 @@
     "switcher": {
       "ariaLabel": "ワークスペースを切り替え",
       "createTeam": "チームを作成",
-      "logoAlt": "DocsGPT ロゴ",
+      "logoAlt": "VinhGPT ロゴ",
       "manageTeams": "チームを管理"
     }
   },

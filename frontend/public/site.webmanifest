@@ -1,6 +1,6 @@
 {
-  "name": "VinhUniGPT",
-  "short_name": "VinhUniGPT",
+  "name": "VinhGPT",
+  "short_name": "VinhGPT",
   "lang": "vi",
   "description": "Trợ lý tra cứu quy chế, quy định của Trường Đại học Vinh.",
   "start_url": "/",

@@ -60,6 +60,13 @@ def _default(settings: Settings) -> tuple[Optional[str], Optional[str]]:
 
 @pytest.mark.unit
 class TestDefaultModelMatrix:
+    def test_vinhgpt_label_keeps_the_existing_model_route(self, monkeypatch) -> None:
+        """The new display label does not change the registered model ID or provider."""
+        settings = _settings(monkeypatch)
+        model = load_catalog_models(settings)["docsgpt-local"]
+        assert model.display_name == "VinhGPT Model"
+        assert model.provider.value == "docsgpt"
+
     def test_openai_with_the_generic_api_key(self, monkeypatch):
         # What ``docsgpt up --provider openai --api-key`` and the setup scripts write.
         s = _settings(monkeypatch, LLM_PROVIDER="openai", API_KEY="sk-test")

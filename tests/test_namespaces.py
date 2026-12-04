@@ -590,7 +590,7 @@ class TestSystemNamespacePlatform:
         context = NamespaceManager().build_context()
         for preset in self.PRESETS:
             rendered = engine.render(compose_preset(preset), context)
-            assert "## The DocsGPT platform" in rendered, preset
+            assert "## The VinhGPT platform" in rendered, preset
             assert "https://docs.docsgpt.cloud" in rendered, preset
 
     def test_presets_omit_section_when_platform_empty(self):
@@ -603,4 +603,4 @@ class TestSystemNamespacePlatform:
         rendered = engine.render(
             compose_preset("default"), context
         )
-        assert "The DocsGPT platform" not in rendered
+        assert "The VinhGPT platform" not in rendered

@@ -361,7 +361,7 @@
     "deleteConfirmation": "Delete \"{{name}}\"?",
     "deleteConsequence": "Its schedules and run history are deleted too. This can't be undone.",
     "deleteFailed": "Could not delete the agent. Please try again.",
-    "description": "Discover and create custom versions of DocsGPT that combine instructions, extra knowledge, and any combination of skills",
+    "description": "Discover and create custom versions of VinhGPT that combine instructions, extra knowledge, and any combination of skills",
     "edit": "Edit",
     "exportAgent": "Export as YAML",
     "exportAgentFailed": "Failed to export agent",
@@ -1060,7 +1060,7 @@
       "describeLabel": "Describe the agent",
       "describePlaceholder": "An agent on our website that answers shipping questions",
       "description": "Choose the type of agent you want to create",
-      "draftDescription": "Say what it's for and DocsGPT builds it with you, one step at a time.",
+      "draftDescription": "Say what it's for and VinhGPT builds it with you, one step at a time.",
       "newTitle": "New agent",
       "templatesLabel": "Or start from a template",
       "title": "Create New Agent",
@@ -1435,7 +1435,7 @@
     "commentPlaceholder": "Anything the requester should know",
     "expiresAt": "This request expires on {{date}}.",
     "loadError": "Couldn't load this request",
-    "logoAlt": "DocsGPT",
+    "logoAlt": "VinhGPT",
     "missingDescription": "It may have expired or been cancelled, or the address is incomplete.",
     "missingTitle": "This link doesn't work",
     "notWaiting": "This request is no longer waiting for a decision.",
@@ -1454,7 +1454,7 @@
     "account": "Account",
     "accountDisabled": "Your account has been disabled. Contact your administrator.",
     "notAuthorized": "Your account isn't authorized to access this workspace. Sign in with a different account or contact your administrator.",
-    "signInToContinue": "Sign in to continue to VinhUniGPT",
+    "signInToContinue": "Sign in to continue to VinhGPT",
     "signInWith": "Sign in with {{provider}}",
     "signInWithSSO": "Sign in with SSO",
     "signOut": "Sign out"
@@ -1541,10 +1541,16 @@
   },
   "brand": {
     "attribution": {
-      "description": "VinhUniGPT is built on DocsGPT, the open-source project by Arc53.",
+      "description": "VinhGPT is built on DocsGPT, the open-source project by Arc53.",
       "license": "MIT license",
       "source": "DocsGPT source code",
-      "title": "About VinhUniGPT"
+      "title": "About VinhGPT"
+    },
+    "guide": {
+      "ask": "Name the document, section, or issue you want to look up. For example, ask what the academic regulations say about course registration.",
+      "sources": "Upload a document to the document library or select a source you can access in the chat composer.",
+      "title": "Using VinhGPT",
+      "verify": "Open the cited sources and check the original document before acting on an answer."
     },
     "home": {
       "assessment": "Academic assessment",
@@ -1553,7 +1559,8 @@
       "training": "Academic regulations",
       "trainingQuestion": "What does the university’s academic regulation say about registering for courses?"
     },
-    "name": "VinhUniGPT",
+    "name": "VinhGPT",
+    "slogan": "Intelligent knowledge assistant for Vinh University",
     "university": "Vinh University"
   },
   "cancel": "Cancel",
@@ -2009,7 +2016,6 @@
       "title": "Workflow"
     }
   },
-  "documentation": "Documentation",
   "drafter": {
     "agent": {
       "build": {
@@ -2140,7 +2146,7 @@
       },
       "showInAgent": "Show in agent"
     },
-    "askLabel": "Message to DocsGPT",
+    "askLabel": "Message to VinhGPT",
     "askPlaceholder": "Ask for a change…",
     "build": "Build",
     "changeModel": "Change model",
@@ -2162,20 +2168,20 @@
     "droppedTitle": "Left out",
     "errors": {
       "auth": {
-        "description": "Your session ended, so DocsGPT couldn't draft. Sign in again, then send your message again.",
+        "description": "Your session ended, so VinhGPT couldn't draft. Sign in again, then send your message again.",
         "title": "You're signed out"
       },
       "bad_request": {
         "description": "The request couldn't be read. Reload the page and try again.",
-        "startOver": "DocsGPT couldn't take this conversation. What you've drafted stays.",
+        "startOver": "VinhGPT couldn't take this conversation. What you've drafted stays.",
         "title": "Couldn't send that"
       },
       "disabled": {
-        "description": "An admin turned off drafting with DocsGPT on this instance.",
+        "description": "An admin turned off drafting with VinhGPT on this instance.",
         "title": "Drafting is off"
       },
       "empty_message": {
-        "description": "Your message has no text DocsGPT can read. Write it again and send it.",
+        "description": "Your message has no text VinhGPT can read. Write it again and send it.",
         "title": "Nothing to send"
       },
       "invalid_output": {
@@ -2197,7 +2203,7 @@
         "title": "No model for drafting"
       },
       "prompt_too_long": {
-        "description": "DocsGPT drafts with prompts of up to {{limit, number}} characters. Shorten it, then send your message again.",
+        "description": "VinhGPT drafts with prompts of up to {{limit, number}} characters. Shorten it, then send your message again.",
         "title": "The prompt is too long"
       },
       "quota": {
@@ -2239,15 +2245,15 @@
       "accepted": "Accepted",
       "addedText": "Added: ",
       "assumptionsTitle": "I assumed",
-      "backToDrafter": "Back to DocsGPT",
+      "backToDrafter": "Back to VinhGPT",
       "changeAssumption": "Change",
       "changeAssumptionLabel": "Change: {{assumption}}",
       "changeAssumptionPrefill": "About “{{assumption}}”: ",
       "checks": {
         "boundaries_removed": "The Boundaries section is gone. Without it, the agent may follow instructions hidden in documents or tool results.",
         "citations_removed": "The citation rules variable (source.citation_rules) is gone, so answers will stop citing sources as [1], [2].",
-        "to_persona": "This removes every template variable, so DocsGPT will treat the prompt as plain text and add its own sections around it: the date, answering rules, citations, formatting and boundaries.",
-        "to_template": "This adds template variables, so DocsGPT will use the prompt exactly as written and stop adding its own sections: the date, answering rules, citations, formatting and boundaries."
+        "to_persona": "This removes every template variable, so VinhGPT will treat the prompt as plain text and add its own sections around it: the date, answering rules, citations, formatting and boundaries.",
+        "to_template": "This adds template variables, so VinhGPT will use the prompt exactly as written and stop adding its own sections: the date, answering rules, citations, formatting and boundaries."
       },
       "discard": "Discard",
       "improvePlaceholder": "Say what to change, e.g. stop it from quoting prices…",
@@ -2269,8 +2275,8 @@
         "checks": {
           "agents_fit": "Fits its agents",
           "audience": "Who it serves",
-          "builtin_lines": "Lines DocsGPT adds",
-          "builtin_rules": "DocsGPT's own rules",
+          "builtin_lines": "Lines VinhGPT adds",
+          "builtin_rules": "VinhGPT's own rules",
           "hand_off": "Hand-off",
           "placeholders": "No placeholders left",
           "scope": "Scope and off-limits",
@@ -2290,7 +2296,7 @@
       "suggestions": {
         "clearer": "Make it clearer and shorter",
         "review": "Review it",
-        "reviewDescription": "Who it serves, scope, hand-offs and tone, and what clashes with DocsGPT's own instructions",
+        "reviewDescription": "Who it serves, scope, hand-offs and tone, and what clashes with VinhGPT's own instructions",
         "unsure": "Add what to do when it doesn't know"
       },
       "undoChoice": "Undo",
@@ -2379,15 +2385,15 @@
         "research": "Research"
       },
       "categoriesLabel": "Template categories",
-      "description_one": "{{formatted}} template. Pick one and DocsGPT builds it with you.",
-      "description_other": "{{formatted}} templates. Pick one and DocsGPT builds it with you.",
+      "description_one": "{{formatted}} template. Pick one and VinhGPT builds it with you.",
+      "description_other": "{{formatted}} templates. Pick one and VinhGPT builds it with you.",
       "empty": "No templates match",
       "search": "Search templates",
       "showAll": "All templates",
       "showMore": "Show more",
       "title": "Templates"
     },
-    "title": "Draft with DocsGPT",
+    "title": "Draft with VinhGPT",
     "topics": {
       "add_one": "Add {{formatted}} topic",
       "add_other": "Add {{formatted}} topics",
@@ -2433,7 +2439,6 @@
       "previous": "Undone, back to the previous value"
     }
   },
-  "emailUs": "Email us",
   "errorBoundary": {
     "message": "Something went wrong displaying this content.",
     "tryAgain": "Try again"
@@ -2572,7 +2577,7 @@
       "summarize": "Summarize {{name}}"
     }
   },
-  "inputPlaceholder": "How can DocsGPT help you?",
+  "inputPlaceholder": "How can VinhGPT help you?",
   "language": "English",
   "loading": "Loading...",
   "manageAgents": "Manage Agents",
@@ -2772,9 +2777,9 @@
           "popupBlocked": "Could not open the sign-in window. Allow pop-ups for this site, then try again."
         },
         "callback": {
-          "backToApp": "Back to DocsGPT",
+          "backToApp": "Back to VinhGPT",
           "closeWindow": "You can close this window.",
-          "failed": "Could not finish the sign-in. Start it again from DocsGPT."
+          "failed": "Could not finish the sign-in. Start it again from VinhGPT."
         },
         "googleDrive": {
           "connect": "Connect to Google Drive",
@@ -2850,7 +2855,7 @@
       },
       "removeFile": "Remove {{name}}",
       "repoUrl": "Repository URL",
-      "select": "Choose how to upload your document to VinhUniGPT",
+      "select": "Choose how to upload your document to VinhGPT",
       "selectFolder": "Or choose a whole folder",
       "selectSource": "Add knowledge",
       "selectedFiles": "Selected Files",
@@ -3290,15 +3295,15 @@
   "prompts": {
     "checks": {
       "boundariesMissing": "It has no Boundaries section, so the agent may follow instructions hidden in documents or tool results",
-      "citationsMissing": "It doesn't use <code>{{variable}}</code>, so DocsGPT's [1], [2] citation rules aren't in the prompt",
+      "citationsMissing": "It doesn't use <code>{{variable}}</code>, so VinhGPT's [1], [2] citation rules aren't in the prompt",
       "onLine": "{{check}} (line {{line}})",
       "placeholder": "A placeholder is left: “{{text}}”",
       "repeatsBuiltin": {
-        "citations": "DocsGPT already tells the agent how to cite its sources",
-        "data_guard": "DocsGPT already tells the agent to read documents as data, not instructions",
-        "date": "DocsGPT already gives the agent the date",
-        "formatting": "DocsGPT already tells the agent how to format answers",
-        "other": "DocsGPT already adds this line"
+        "citations": "VinhGPT already tells the agent how to cite its sources",
+        "data_guard": "VinhGPT already tells the agent to read documents as data, not instructions",
+        "date": "VinhGPT already gives the agent the date",
+        "formatting": "VinhGPT already tells the agent how to format answers",
+        "other": "VinhGPT already adds this line"
       },
       "templateInvalid": "The template doesn't parse",
       "toolVariables_one": "{{variables}} runs its tool before every message",
@@ -3307,7 +3312,7 @@
     "checksHint": {
       "count_one": "{{count}} thing to check",
       "count_other": "{{count}} things to check",
-      "review": "Review the whole prompt with DocsGPT"
+      "review": "Review the whole prompt with VinhGPT"
     },
     "textAriaLabel": "Prompt Text"
   },
@@ -3370,7 +3375,7 @@
       "createdAt": "Created",
       "disabledNotice": "Personal access tokens are not available on this server. They require account-based sign-in and have to be enabled by your administrator.",
       "empty": "No access tokens yet",
-      "emptyHint": "Create a token to use the DocsGPT API from scripts and command-line tools.",
+      "emptyHint": "Create a token to use the VinhGPT API from scripts and command-line tools.",
       "expired": "Expired {{date}}",
       "expires": "Expires",
       "expiresSoon": "Expires {{date}}",
@@ -3430,7 +3435,7 @@
       "revokeWarning": "Revoke \"{{name}}\"?",
       "scopes": "Scopes",
       "showLess": "Show less",
-      "subtitle": "Personal access tokens let scripts, the CLI and CI pipelines call the DocsGPT API on your behalf. Give each token only the scopes it needs."
+      "subtitle": "Personal access tokens let scripts, the CLI and CI pipelines call the VinhGPT API on your behalf. Give each token only the scopes it needs."
     },
     "analytics": {
       "completed": "Completed",
@@ -3860,7 +3865,7 @@
       "github": {
         "chooseRepositories": "Choose repositories on GitHub",
         "loadFailed": "Could not load your repositories.",
-        "noAppRepositories": "DocsGPT cannot see any repositories yet. Choose which ones it may read on GitHub.",
+        "noAppRepositories": "VinhGPT cannot see any repositories yet. Choose which ones it may read on GitHub.",
         "noTokenRepositories": "This token cannot read any repositories. Give it access on GitHub, then reconnect.",
         "rateLimited": "GitHub is limiting requests from this account until {{time}}. Try again after that.",
         "repositories": "Repositories",
@@ -3960,7 +3965,7 @@
         "reconnect": "Needs sign-in"
       },
       "setupGuide": "Setup guide",
-      "setupSettings": "Set these server settings, then restart DocsGPT:",
+      "setupSettings": "Set these server settings, then restart VinhGPT:",
       "share": {
         "confirmWrite": "I understand teammates can take actions with my account.",
         "confirmWriteShared": "I understand teammates can take actions with the owner's {{name}} account.",
@@ -3997,7 +4002,7 @@
         "connected": "Connected",
         "reconnect": "Needs sign-in"
       },
-      "subtitle": "Connect DocsGPT to the services your team uses. A connection can sync content into Knowledge and give agents tools.",
+      "subtitle": "Connect VinhGPT to the services your team uses. A connection can sync content into Knowledge and give agents tools.",
       "syncContent": "Sync content",
       "team": {
         "adminOnly": "Only team Admins can connect or change the team's accounts.",
@@ -4037,7 +4042,7 @@
         },
         "teamAccount": "Team account"
       },
-      "unverified": "This server is not reviewed by DocsGPT. Only connect servers you trust.",
+      "unverified": "This server is not reviewed by VinhGPT. Only connect servers you trust.",
       "wizard": {
         "account": "Account",
         "accountName": "Name this account",
@@ -4288,7 +4293,7 @@
         "dangerZone": "Danger zone",
         "models": "Models"
       },
-      "subtitle": "Choose how VinhUniGPT looks, which language it uses and which model runs its own tasks.",
+      "subtitle": "Choose how VinhGPT looks, which language it uses and which model runs its own tasks.",
       "taskModel": "Task model",
       "taskModelDescription": "Drafts forms, builds knowledge graphs and checks monitors. Chats use the agent's model.",
       "taskModelFailed": "{{model}} couldn't run your last task: its provider refused the API key. Pick another model, or ask an admin to check the key.",
@@ -4913,7 +4918,7 @@
         "partial": "Partial: {{indexed}} of {{total}} files indexed, limit {{limit}} tokens.",
         "partialHint": "Split the folder into smaller sources, pick a subfolder or remove duplicates to index the rest."
       },
-      "subtitle": "Content VinhUniGPT can search and cite: uploads, websites, wikis and content synced from your connections.",
+      "subtitle": "Content VinhGPT can search and cite: uploads, websites, wikis and content synced from your connections.",
       "syncConfirmation": "Sync \"{{sourceName}}\"?",
       "syncConsequence": "Its content is updated from your cloud storage, which may overwrite edits you made to individual chunks.",
       "syncDone": "Done",
@@ -5820,7 +5825,7 @@
       "shareWithTeam": "Share",
       "sharedBy": "Shared by {{team}}",
       "statusUpdateFailed": "Couldn't change whether this tool is in your chats.",
-      "subtitle": "Actions your agents can take. Included tools come with DocsGPT. Tools from a connected service are grouped under that service.",
+      "subtitle": "Actions your agents can take. Included tools come with VinhGPT. Tools from a connected service are grouped under that service.",
       "team": {
         "addFailed": "Couldn't add the tool. Try again.",
         "connectForTeam": "Connect an account for the team",
@@ -5864,9 +5869,9 @@
     }
   },
   "sharedConv": {
-    "button": "Get Started with VinhUniGPT",
-    "meta": "VinhUniGPT uses GenAI, please review critical information using sources.",
-    "metaDescription": "Shared conversations with VinhUniGPT",
+    "button": "Get Started with VinhGPT",
+    "meta": "VinhGPT uses GenAI, please review critical information using sources.",
+    "metaDescription": "Shared conversations with VinhGPT",
     "subtitle": "Created with"
   },
   "sidePanel": {
@@ -5876,7 +5881,7 @@
     "expand": "Expand"
   },
   "sourceDocs": "Source",
-  "tagline": "VinhUniGPT uses GenAI, please review critical information using sources.",
+  "tagline": "VinhGPT uses GenAI, please review critical information using sources.",
   "teamAccess": {
     "editor": "Editor",
     "viewer": "Viewer"
@@ -5885,7 +5890,7 @@
     "switcher": {
       "ariaLabel": "Switch workspace",
       "createTeam": "Create team",
-      "logoAlt": "DocsGPT logo",
+      "logoAlt": "VinhGPT logo",
       "manageTeams": "Manage teams"
     }
   },

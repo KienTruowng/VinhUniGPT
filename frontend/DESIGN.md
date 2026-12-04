@@ -1,4 +1,4 @@
-# DocsGPT frontend design system
+# VinhGPT frontend design system
 
 The UI is Tailwind v4 plus the shadcn-style components in
 `src/components/ui/`. `@shadcn/lint` and the `no-restricted-syntax`
@@ -43,7 +43,7 @@ through `@theme inline`, so `bg-`, `text-`, `border-`, `ring-`, `fill-` and
 | `muted`, `muted-foreground`             | quiet fills and secondary text, icons, placeholders, timestamps                                                                                              | `bg-gray-100/200`, `text-gray-400/500/600`, `dark:text-gray-400`    |
 | `accent`, `accent-foreground`           | hover and selected fills                                                                                                                                     | `hover:bg-gray-100`, `dark:hover:bg-gray-700`                       |
 | `border`, `input`, `ring`               | dividers, field borders (fields use `border-input`, `fieldFrame`), focus rings                                                                               | `border-gray-200/300`, `dark:border-gray-600/700`                   |
-| `primary`, `primary-foreground`         | VinhUniGPT blue for primary actions and selected states                                                                                                       | raw brand colours                                                |
+| `primary`, `primary-foreground`         | VinhGPT blue for primary actions and selected states                                                                                                          | raw brand colours                                                |
 | `link`                                  | text links: the Button `link` variant, `text-link`                                                                                                           | `text-primary` on a link                                            |
 | `secondary`, `secondary-foreground`     | pressed and active toggles (a brand tint), secondary buttons, the question bubble                                                                            | `bg-accent` on an active icon button                                |
 | `destructive`, `destructive-foreground` | errors, failed states, dangerous actions                                                                                                                     | `text-red-*`, `bg-red-50/100`, `#B42318`, `#E60000`                 |

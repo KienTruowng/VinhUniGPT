@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <title>VinhGPT</title>
   <rect width="48" height="48" rx="12" fill="#194fbb"/>
   <path d="M11 15c5.2 0 9.7 1.9 13 5 3.3-3.1 7.8-5 13-5v15c-5.2 0-9.7 1.9-13 5-3.3-3.1-7.8-5-13-5zM24 20v15" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M16 21c1.7.4 3.1 1.1 4.5 2M16 25.5c1.7.4 3.1 1.1 4.5 2M32 21c-1.7.4-3.1 1.1-4.5 2" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>

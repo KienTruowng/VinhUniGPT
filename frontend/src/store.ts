@@ -38,6 +38,7 @@ import usageReducer, {
   usageListenerMiddleware,
 } from './payer/usageSlice';
 import graphBuildReducer from './settings/graphBuildSlice';
+import type { Model } from './models/types';
 import teamsReducer from './teams/teamsSlice';
 import uploadReducer from './upload/uploadSlice';
 import {
@@ -46,7 +47,18 @@ import {
 } from './workspace/workspaceListener';
 import workspaceReducer from './workspace/workspaceSlice';
 
-const selectedModel = localStorage.getItem('DocsGPTSelectedModel');
+const storedModel = localStorage.getItem('DocsGPTSelectedModel');
+const selectedModel = storedModel
+  ? (JSON.parse(storedModel) as Model | null)
+  : null;
+// Refresh the label on chats restored before the current catalog has loaded.
+if (
+  selectedModel?.id === 'docsgpt-local' &&
+  selectedModel.provider === 'docsgpt' &&
+  selectedModel.display_name === 'DocsGPT Model'
+) {
+  selectedModel.display_name = 'VinhGPT Model';
+}
 
 const preloadedState: { preference: Preference } = {
   preference: {
@@ -67,7 +79,7 @@ const preloadedState: { preference: Preference } = {
     agents: null,
     sharedAgents: null,
     selectedAgent: null,
-    selectedModel: selectedModel ? JSON.parse(selectedModel) : null,
+    selectedModel,
     availableModels: [],
     roles: [],
     rolesResolved: false,

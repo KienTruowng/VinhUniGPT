@@ -1,8 +1,8 @@
 /*
- * DocsGPT service worker: Web Push notifications only.
+ * VinhGPT service worker: Web Push notifications only.
  *
  * It has no fetch handler, so it never caches or intercepts requests. It
- * shows the notifications the server pushes when no DocsGPT tab is open
+ * shows the notifications the server pushes when no VinhGPT tab is open
  * (payload: {title, body, url, tag}), and a click focuses an open tab and
  * routes it to the conversation, or opens one.
  */
@@ -35,7 +35,7 @@ self.addEventListener('push', (event) => {
   } catch {
     data = { body: event.data ? event.data.text() : '' };
   }
-  const title = typeof data.title === 'string' && data.title ? data.title : 'VinhUniGPT';
+  const title = typeof data.title === 'string' && data.title ? data.title : 'VinhGPT';
   event.waitUntil(
     self.registration.showNotification(title, {
       body: typeof data.body === 'string' ? data.body : '',

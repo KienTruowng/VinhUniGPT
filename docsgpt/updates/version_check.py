@@ -248,7 +248,7 @@ def _render_advisories(response: Dict[str, Any]) -> None:
         fixed_in = advisory.get("fixed_in")
         summary = advisory.get(
             "summary",
-            f"Your DocsGPT version {current_version} is vulnerable.",
+            f"Your VinhGPT installation is based on DocsGPT {current_version}, which is vulnerable.",
         )
 
         logger.warning(

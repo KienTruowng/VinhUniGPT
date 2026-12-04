@@ -464,7 +464,7 @@
   --scrollbar-thumb-hover: #f0f0f0;
 }
 
-/* A soft halo behind the VinhUniGPT sign-in card. */
+/* A soft halo behind the VinhGPT sign-in card. */
 .auth-brand-surface {
   background: radial-gradient(
     ellipse at top,

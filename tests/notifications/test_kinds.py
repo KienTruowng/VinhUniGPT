@@ -113,7 +113,7 @@ class TestPushText:
 
     def test_an_unknown_kind_keeps_the_callers_title(self):
         assert kinds.push_text("custom", "Your export is ready", "3 files") == ("Your export is ready", "3 files")
-        assert kinds.push_text("custom", "", "3 files") == ("DocsGPT", "3 files")
+        assert kinds.push_text("custom", "", "3 files") == ("VinhGPT", "3 files")
 
 
 class TestPushPayloadUsesIt:

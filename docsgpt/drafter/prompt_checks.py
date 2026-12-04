@@ -253,7 +253,7 @@ def edit_problems(before: str, after: str, how: str) -> list[str]:
                         f"{how}, or write around it (e.g. \"point them to the support team\").")
     if prompt_embeds_documents(before) and not prompt_embeds_documents(after):
         problems.append("Keep {summaries} (or another documents variable such as {{ source.summaries }}): it is "
-                        "where DocsGPT puts the retrieved documents, not a placeholder.")
+                        "where VinhGPT puts the retrieved documents, not a placeholder.")
     return problems
 
 

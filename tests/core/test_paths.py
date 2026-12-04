@@ -12,6 +12,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 class TestHomeDir:
     def test_the_checkout_wins_over_cwd(self, monkeypatch, tmp_path):
         monkeypatch.delenv(paths.HOME_ENV, raising=False)
+        monkeypatch.delenv(paths.LEGACY_HOME_ENV, raising=False)
         monkeypatch.chdir(tmp_path)
         assert paths.checkout_root() == REPO_ROOT
         assert paths.home_dir() == REPO_ROOT
@@ -23,10 +24,18 @@ class TestHomeDir:
     def test_an_installed_package_uses_the_default_home_not_cwd(self, monkeypatch, tmp_path):
         """`docsgpt api` from any directory finds the same .env and data."""
         monkeypatch.delenv(paths.HOME_ENV, raising=False)
+        monkeypatch.delenv(paths.LEGACY_HOME_ENV, raising=False)
         monkeypatch.setattr(paths, "checkout_root", lambda: None)
         monkeypatch.setattr(paths, "default_home", lambda: tmp_path / "home")
         monkeypatch.chdir(tmp_path)
         assert paths.home_dir() == tmp_path / "home"
+
+    def test_accepts_the_legacy_home_and_prefers_the_current_setting(self, monkeypatch, tmp_path):
+        monkeypatch.delenv(paths.HOME_ENV, raising=False)
+        monkeypatch.setenv(paths.LEGACY_HOME_ENV, str(tmp_path / "legacy"))
+        assert paths.home_dir() == tmp_path / "legacy"
+        monkeypatch.setenv(paths.HOME_ENV, str(tmp_path / "current"))
+        assert paths.home_dir() == tmp_path / "current"
 
 
 class TestDefaultHome:
@@ -50,6 +59,7 @@ class TestDefaultHome:
 class TestEnvFile:
     def test_default_is_dot_env_in_the_home(self, monkeypatch, tmp_path):
         monkeypatch.delenv(paths.ENV_FILE_ENV, raising=False)
+        monkeypatch.delenv(paths.LEGACY_ENV_FILE_ENV, raising=False)
         monkeypatch.setenv(paths.HOME_ENV, str(tmp_path))
         assert paths.env_file() == tmp_path.resolve() / ".env"
 
@@ -62,8 +72,15 @@ class TestEnvFile:
     def test_a_missing_configured_file_is_an_error(self, monkeypatch, tmp_path):
         """Booting with every default because of a typo in the path must not be silent."""
         monkeypatch.setenv(paths.ENV_FILE_ENV, str(tmp_path / "nope.env"))
-        with pytest.raises(FileNotFoundError, match="DOCSGPT_ENV_FILE"):
+        with pytest.raises(FileNotFoundError, match=paths.ENV_FILE_ENV):
             paths.env_file()
+
+    def test_reads_the_legacy_env_file_if_no_current_override_is_set(self, monkeypatch, tmp_path):
+        monkeypatch.delenv(paths.ENV_FILE_ENV, raising=False)
+        legacy = tmp_path / "legacy.env"
+        legacy.touch()
+        monkeypatch.setenv(paths.LEGACY_ENV_FILE_ENV, str(legacy))
+        assert paths.env_file() == legacy
 
 
 class TestSettingsFollowTheHome:

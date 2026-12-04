@@ -102,8 +102,8 @@ RUN if [ "$INSTALL_TESSERACT" = "true" ]; then \
     fi
 
 LABEL org.opencontainers.image.source="https://github.com/arc53/DocsGPT" \
-      org.opencontainers.image.title="DocsGPT" \
-      org.opencontainers.image.description="DocsGPT: API, web UI and Celery worker" \
+      org.opencontainers.image.title="VinhGPT" \
+      org.opencontainers.image.description="VinhGPT: API, web UI and Celery worker" \
       org.opencontainers.image.licenses="MIT"
 
 WORKDIR /app
@@ -153,6 +153,7 @@ RUN if python -c "import docling" 2>/dev/null; then \
     fi
 
 COPY --chown=appuser:appuser docsgpt /app/docsgpt
+COPY --chown=appuser:appuser vinhgpt /app/vinhgpt
 COPY --from=ui --chown=appuser:appuser /src/docsgpt/static /app/docsgpt/static
 
 # Runtime data directories, owned by the process user so a named volume

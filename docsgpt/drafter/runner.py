@@ -91,7 +91,7 @@ TIMED_OUT = "The model took too long to answer. Try again in a moment."
 UNREACHABLE = "The model could not be reached. Try again in a moment."
 KEY_REFUSED = "The task model's provider refused its key. Change the task model, or ask an admin to check the key."
 
-COMMON_RULES = f"""You are the DocsGPT drafter. A user describes what they want, and you fill a form in the DocsGPT \
+COMMON_RULES = f"""You are the VinhGPT drafter. A user describes what they want, and you fill a form in the VinhGPT \
 app for them. You never save, publish or delete anything: the user reviews your draft in the form and saves it \
 themselves.
 

@@ -113,7 +113,7 @@ def refusal(caller: Caller) -> Optional[str]:
     if caller.api_route or caller.outside_caller:
         return (
             "This conversation can't be resumed (API, widget or shared access), so a monitor here could never "
-            "report back. Tell the user to set it up in the DocsGPT app instead."
+            "report back. Tell the user to set it up in the VinhGPT app instead."
         )
     from docsgpt.background.context import auto_resume_allowed
 

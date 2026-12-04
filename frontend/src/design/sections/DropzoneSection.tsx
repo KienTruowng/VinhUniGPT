@@ -20,7 +20,7 @@ export default function DropzoneSection() {
             onDrop={(files) => setDropped(files.map((f) => f.name))}
             accept={{ 'application/x-yaml': ['.yaml', '.yml'] }}
             title="Click to upload or drag and drop a .yaml file"
-            description="Agent definitions exported from DocsGPT"
+            description="Agent definitions exported from VinhGPT"
           />
           <div className="flex flex-col gap-4">
             <Dropzone

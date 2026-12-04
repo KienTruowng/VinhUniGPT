@@ -288,7 +288,7 @@ def _validate_request_options(data: Dict[str, Any], agent: Dict[str, Any]) -> Op
     # Keep accepting arbitrary model strings as documented for compatibility
     # with clients that require a locally configured model alias.
     if data.get("n") not in (None, 1):
-        return _invalid_request("DocsGPT currently supports only n=1.")
+        return _invalid_request("VinhGPT currently supports only n=1.")
     if data.get("logprobs") not in (None, False):
         return _invalid_request("logprobs is not supported by this endpoint.")
     stream_options = data.get("stream_options")

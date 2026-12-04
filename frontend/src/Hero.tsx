@@ -198,9 +198,7 @@ export default function Hero({
             aria-hidden
             className="text-primary mb-1 size-14 sm:size-16"
           />
-          <p className="text-link text-sm font-semibold">
-            {t('brand.university')}
-          </p>
+          <p className="text-link text-sm font-semibold">{t('brand.slogan')}</p>
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
             {t('brand.name')}
           </h1>

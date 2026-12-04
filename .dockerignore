@@ -3,6 +3,7 @@
 # (docs, tests, venvs, a checkout's application/ data) stays out.
 *
 !docsgpt/
+!vinhgpt/
 # The web UI's source and the script that builds it (the `ui` stage).
 !frontend/
 !scripts/build_frontend.sh

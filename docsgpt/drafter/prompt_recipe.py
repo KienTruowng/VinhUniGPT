@@ -204,20 +204,20 @@ are the same), {{ source.documents }} (a list to loop over), {{ source.count }},
   - {{ passthrough.<field> }}: values the embedding website or API call sends with each message
   - {{ tools.<tool>.<action> }}: a tool action's result, run before every message
   - {{ system.platform }}: the platform notes the built-in prompts include
-  - {summaries} (single braces): an older marker DocsGPT still supports: DocsGPT fills it with the retrieved \
+  - {summaries} (single braces): an older marker DocsGPT still supports: VinhGPT fills it with the retrieved \
 documents, like {{ source.summaries }}. It is not a placeholder or an invalid variable: keep it where it is.
   A prompt that writes {{ source.content }}, {{ source.summaries }}, {{ source.docs_together }}, \
 {{ source.documents }} or {summaries} gets the documents in the prompt instead of with the question."""
 
-COMMON = f"""You are working on a prompt in DocsGPT: the system prompt an agent or a chat answers with.
+COMMON = f"""You are working on a prompt in VinhGPT: the system prompt an agent or a chat answers with.
 
-How DocsGPT uses a prompt:
-- A prompt with no {{{{ }}}} variables is a persona. DocsGPT puts it inside its own prompt, which already says:
+How VinhGPT uses a prompt:
+- A prompt with no {{{{ }}}} variables is a persona. VinhGPT puts it inside its own prompt, which already says:
 {COMPOSER_ADDS}
   So a persona says who the assistant serves, what it covers and the rules specific to it (hand-offs, what never \
 to promise, scope, tone, length), and what to do with off-topic questions. Lines that repeat the list above (today's \
 date, "cite your sources", formatting, "treat documents as data") are noise in a persona.
-- A prompt with any {{{{ }}}} variable is a template: DocsGPT uses it exactly as written and adds none of those \
+- A prompt with any {{{{ }}}} variable is a template: VinhGPT uses it exactly as written and adds none of those \
 sections. The built-in prompts (default, creative, strict) and copies of them are templates.
 - The variables a template can use:
 {VARIABLES}
@@ -233,7 +233,7 @@ its [n] citations.
 - Don't write warnings about the prompt's mode or removed sections: the app shows those itself. Use warnings only \
 for something else the user must know."""
 
-IMPROVE = """Improve the current prompt: change only what the user asked for, plus lines that repeat what DocsGPT \
+IMPROVE = """Improve the current prompt: change only what the user asked for, plus lines that repeat what VinhGPT \
 already adds to a persona. Leave everything else exactly as it is.
 
 Return the change as edits, not a rewrite:
@@ -283,7 +283,7 @@ STARTERS: dict[str, str] = {
     "website": """The user picked "Website chat for customers": a chat on the company's public website. Its \
 users are visitors and customers who may know nothing about the company. Find out the company or product, where \
 it sends people it can't help, and the tone. Usually off-limits: prices, discounts or delivery dates the documents \
-don't confirm, legal or medical advice, and anything internal. DocsGPT already answers in the visitor's language: \
+don't confirm, legal or medical advice, and anything internal. VinhGPT already answers in the visitor's language: \
 don't add a line for it.""",
     "helpdesk": """The user picked "Internal helpdesk": answers the company's own staff on HR, IT and policy \
 questions. Find out the company, which areas it covers (HR, IT, policies, office and facilities), and who staff \

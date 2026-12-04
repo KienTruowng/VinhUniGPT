@@ -93,7 +93,7 @@ class LLMSettings(SettingsGroup):
     TASK_MODEL_ID: Optional[str] = Field(
         default=None,
         description=(
-            "Built-in model for DocsGPT's own jobs (drafting forms, GraphRAG extraction, monitor judging) when "
+            "Built-in model for VinhGPT's own jobs (drafting forms, GraphRAG extraction, monitor judging) when "
             "neither the user (Settings > General) nor an admin (Admin > Defaults) picked one; unset uses the "
             "default model. Chats use the agent's model."
         ),

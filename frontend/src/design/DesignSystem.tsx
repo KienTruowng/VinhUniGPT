@@ -62,7 +62,7 @@ export default function DesignSystem() {
       <header className="border-border bg-background/95 sticky top-0 z-20 border-b backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-6 py-3">
           <div className="mr-auto">
-            <h1 className="text-base font-semibold">DocsGPT design system</h1>
+            <h1 className="text-base font-semibold">VinhGPT design system</h1>
             <p className="text-muted-foreground text-xs">
               Defaults from frontend/DESIGN.md, rendered with the real
               components. Dev route only.

@@ -605,7 +605,7 @@ def _cancel_step(row: Dict[str, Any]) -> Dict[str, Any]:
 #: Why a cancelled command may still be running: the device's client predates cancel.
 CANCEL_UNSUPPORTED_NOTE = (
     "This device's docsgpt-cli can't cancel a running command, so it may still be running on the machine. "
-    "Update docsgpt-cli on that machine to cancel commands from DocsGPT."
+    "Update docsgpt-cli on that machine to cancel commands from VinhGPT."
 )
 
 

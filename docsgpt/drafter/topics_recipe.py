@@ -372,7 +372,7 @@ def _load(user_id: str, context: dict, *, team_id: Optional[str] = None) -> Work
 # Instructions
 # ---------------------------------------------------------------------------
 
-INSTRUCTIONS = f"""You are suggesting Insights topics for an AI agent in DocsGPT. Insights sorts the agent's \
+INSTRUCTIONS = f"""You are suggesting Insights topics for an AI agent in VinhGPT. Insights sorts the agent's \
 conversations by topic so its owner sees what users ask about. A small classifier (not you) reads each user \
 question and picks the topic that fits it, from each topic's name and description.
 

@@ -179,7 +179,7 @@ class AgentSettings(SettingsGroup):
     DRAFTER_ENABLED: bool = Field(
         default=True,
         description=(
-            'Offer "Draft with DocsGPT", which fills the agent form from a description. It never publishes or '
+            'Offer "Draft with VinhGPT", which fills the agent form from a description. It never publishes or '
             'deletes anything and saves only a prompt it wrote, when the user picks "Use this prompt"; the agent '
             "is saved only by the user. It runs on the task model; with no model to run on it is hidden even "
             "while this is on."
