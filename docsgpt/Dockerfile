@@ -97,7 +97,7 @@ RUN if [ "$INSTALL_DOCLING" = "true" ] || echo ",$EXTRAS," | grep -q ",docling,"
 ARG INSTALL_TESSERACT=false
 RUN if [ "$INSTALL_TESSERACT" = "true" ]; then \
         apt-get update && \
-        apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng && \
+        apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-vie && \
         rm -rf /var/lib/apt/lists/*; \
     fi
 
