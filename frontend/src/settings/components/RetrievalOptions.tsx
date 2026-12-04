@@ -281,6 +281,7 @@ const CHUNKING_STRATEGIES: ChunkingStrategy[] = [
   'markdown',
   'parent_child',
   'semantic',
+  'vietnamese_legal_chunk',
 ];
 
 const CLASSIC_RETRIEVER = 'classic';

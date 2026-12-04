@@ -4793,6 +4793,7 @@
             "classic_chunk": "Classic",
             "markdown": "Markdown",
             "parent_child": "Parent / child",
+            "vietnamese_legal_chunk": "VinhGPT - Vietnamese Legal Chunking",
             "recursive": "Recursive",
             "semantic": "Semantic"
           },

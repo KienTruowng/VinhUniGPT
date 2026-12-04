@@ -168,6 +168,16 @@ class OCRSettings(SettingsGroup):
             "connector sync tries it again later."
         ),
     )
+    VINHGPT_OCR_PREPROCESS: bool = Field(
+        default=False,
+        description="Enable VinhGPT image preprocessing before Tesseract OCR.",
+    )
+
+    VINHGPT_OCR_DENOISE: bool = Field(
+        default=False,
+        description="Enable optional median filtering for scanned documents.",
+    )
+
     OCR_RENDER_DPI: int = Field(
         default=200,
         description=(

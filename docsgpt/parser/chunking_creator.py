@@ -28,6 +28,7 @@ class ChunkerCreator:
         if not cls._strategies_loaded:
             cls._strategies_loaded = True
             import docsgpt.parser.chunking_strategies  # noqa: F401
+            import docsgpt.parser.vietnamese_chunker  # noqa: F401
 
     @classmethod
     def create_chunker(cls, strategy: str, *args, **kwargs):

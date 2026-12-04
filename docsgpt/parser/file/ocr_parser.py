@@ -362,6 +362,22 @@ class TesseractEngine:
         """The tesseract command line, for logging and tests."""
         return ["tesseract", "stdin", "stdout", "-l", self._language_arg(), "--psm", str(self.psm)]
 
+    def _prepare_image(self, image):
+        from docsgpt.core.settings import settings
+
+        if not settings.VINHGPT_OCR_PREPROCESS:
+            return image
+
+        if "vie" not in self._language_arg().split("+"):
+            return image
+
+        from docsgpt.parser.vietnamese_preprocessor import preprocess_image
+
+        return preprocess_image(
+            image,
+            denoise=settings.VINHGPT_OCR_DENOISE,
+        )
+
     def ocr_image(self, image) -> str:
         """OCR one PIL image.
 
@@ -379,7 +395,7 @@ class TesseractEngine:
         try:
             completed = subprocess.run(
                 self.command(),
-                input=_png_bytes(image),
+                input=_png_bytes(self._prepare_image(image)),
                 capture_output=True,
                 timeout=self.timeout,
                 check=False,
