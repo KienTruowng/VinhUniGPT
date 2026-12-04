@@ -280,6 +280,8 @@ def get_config():
         # details (status, speed, feature verdicts) are admin-only:
         # /api/admin/decisions.
         "decision_available": decision_available,
+        "vinhgpt_reranker_enabled": bool(settings.VINHGPT_RERANKER_ENABLED),
+        "vinhgpt_reranker_max_candidates": int(settings.VINHGPT_RERANKER_CANDIDATES),
         # Whether sources may turn relevance on (DECISION_RELEVANCE_ENABLED,
         # with the model available); the source settings show its controls
         # only then. Read from settings and the client's own state, so this

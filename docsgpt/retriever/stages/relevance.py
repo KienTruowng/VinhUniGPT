@@ -154,7 +154,13 @@ def relevance_enabled() -> bool:
 
     Read from settings alone: it never measures, loads or times the model, so a public route can ask it.
     """
-    return settings.DECISION_RELEVANCE_ENABLED and decisions.get_decider().enabled
+    return (
+        settings.VINHGPT_RERANKER_ENABLED
+        or (
+            settings.DECISION_RELEVANCE_ENABLED
+            and decisions.get_decider().enabled
+        )
+    )
 
 
 def source_mode(reranker: Any, enabled: bool, in_rollout: bool) -> tuple[str, Optional[str]]:
@@ -208,6 +214,13 @@ class RelevanceStage:
         """
         if not docs:
             return docs
+        if settings.VINHGPT_RERANKER_ENABLED:
+            from docsgpt.retriever.stages.vinhgpt_reranker import (
+                VinhGPTRelevanceStage,
+            )
+
+            return VinhGPTRelevanceStage(self.policy)(docs, context)
+
         policy = self.policy
         query = context.get("search_query") or context.get("query") or ""
         fallback = self._fallback(docs)

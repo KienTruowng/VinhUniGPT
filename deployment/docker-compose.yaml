@@ -17,6 +17,7 @@ x-document-mounts: &document-mounts
   - "${VINHGPT_DATA_DIR:-../application}/inputs:/app/inputs"
   - "${VINHGPT_DATA_DIR:-../application}/vectors:/app/vectors"
   - decision_models:/app/models/decision
+  - ../../evaluation/embedding/models:/app/vinhgpt-models
 
 services:
   frontend:

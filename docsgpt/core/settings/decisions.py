@@ -13,6 +13,14 @@ from docsgpt.core.settings._shared import SettingsGroup, normalize_choice
 class DecisionSettings(SettingsGroup):
     """The small classifier that answers typed questions about a state; every feature that uses it ships off."""
 
+    # VinhGPT multilingual cross-encoder reranking.
+    VINHGPT_RERANKER_ENABLED: bool = False
+    VINHGPT_RERANKER_CACHE_DIR: str = "/app/vinhgpt-models"
+    VINHGPT_RERANKER_CANDIDATES: int = Field(
+        default=20, ge=1, le=20
+    )
+
+
     DECISION_MODE: Optional[Literal["none", "local", "api"]] = Field(
         default=None,
         description=(

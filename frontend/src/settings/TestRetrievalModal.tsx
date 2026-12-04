@@ -362,6 +362,9 @@ export default function TestRetrievalModal({
 
   // A strictness pick re-runs the test with it, once there is a query.
   const pickStrictness = (strictness: RelevanceStrictness) => {
+    if (decision.bge && strictness !== 'off' && strictness !== 'reorder') {
+      return;
+    }
     const next = withStrictness(options, strictness);
     setOptions(next);
     handleRun(next);
@@ -470,7 +473,9 @@ export default function TestRetrievalModal({
                 v && v !== 'custom' && pickStrictness(v as RelevanceStrictness)
               }
             >
-              {STRICTNESS.map((s) => (
+              {STRICTNESS.filter(
+  (s) => !decision.bge || s === 'off' || s === 'reorder',
+).map((s) => (
                 <ToggleGroupItem key={s} value={s}>
                   {s === 'off' || s === 'reorder'
                     ? t(
@@ -481,7 +486,7 @@ export default function TestRetrievalModal({
                       )}
                 </ToggleGroupItem>
               ))}
-              {strictness === 'custom' && (
+              {!decision.bge && strictness === 'custom' && (
                 <ToggleGroupItem value="custom">
                   {t(
                     'settings.sources.retrievalOptions.relevance.presets.custom',

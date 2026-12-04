@@ -129,13 +129,27 @@ function withRelevance(
  * While `relevance` is false the Relevance section is hidden, and a source's
  * stored value is kept as it is.
  */
-export type DecisionFeatures = { relevance: boolean };
+export type DecisionFeatures = {
+  relevance: boolean;
+  bge?: boolean;
+  maxCandidates?: number;
+};
 
 export const NO_DECISION_FEATURES: DecisionFeatures = { relevance: false };
 
 /** Read `DecisionFeatures` off an /api/config response; all off without the model. */
 export function decisionFeatures(config: unknown): DecisionFeatures {
   const c = (config ?? {}) as Record<string, unknown>;
+  if (c.vinhgpt_reranker_enabled === true) {
+    return {
+      relevance: true,
+      bge: true,
+      maxCandidates: Math.min(
+        20,
+        Math.max(1, Number(c.vinhgpt_reranker_max_candidates) || 20),
+      ),
+    };
+  }
   return {
     relevance:
       c.decision_available === true && c.decision_relevance_enabled === true,
@@ -693,7 +707,7 @@ export default function RetrievalOptions({
   const prescreen = value.retrieval.prescreen;
   const reranker = value.retrieval.reranker;
   const relevanceOn = decision.relevance && reranker.mode !== 'off';
-  const filtering = decision.relevance && reranker.mode === 'filter';
+  const filtering = decision.relevance && !decision.bge && reranker.mode === 'filter';
   const strictness = strictnessOf(value);
   const showSimilarity = !scoreThresholdHidden(value.retrieval.retriever);
 
@@ -704,7 +718,13 @@ export default function RetrievalOptions({
         <SettingRow
           label={tr('relevance.mode')}
           htmlFor="retrieval-relevance-mode"
-          description={tr('relevance.modeHint')}
+          description={
+  decision.bge
+    ? reranker.mode === 'filter'
+      ? 'BGE does not support probability filtering. Select Off or BGE Reranker.'
+      : 'Multilingual BGE Cross-Encoder (INT8). Ranking only, up to 20 candidates.'
+    : tr('relevance.modeHint')
+}
           alignStart
         >
           <Select
@@ -728,9 +748,9 @@ export default function RetrievalOptions({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {(['off', 'reorder', 'filter'] as const).map((mode) => (
-                <SelectItem key={mode} value={mode}>
-                  {tr(`relevance.modes.${mode}`)}
+              {(['off', 'reorder', 'filter'] as const).filter((mode) => !decision.bge || mode !== 'filter' || reranker.mode === 'filter').map((mode) => (
+                <SelectItem key={mode} value={mode} disabled={decision.bge && mode === "filter"}>
+                  {decision.bge && mode === 'reorder' ? 'BGE Reranker (INT8)' : tr(`relevance.modes.${mode}`)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -819,7 +839,7 @@ export default function RetrievalOptions({
             label={tr('relevance.candidates')}
             htmlFor="retrieval-relevance-candidates"
             description={tr('relevance.candidatesHint', {
-              max: DECISION_MAX_CANDIDATES,
+              max: decision.maxCandidates ?? DECISION_MAX_CANDIDATES,
               default: DEFAULT_CANDIDATE_K,
             })}
             alignStart
@@ -828,14 +848,13 @@ export default function RetrievalOptions({
               id="retrieval-relevance-candidates"
               type="number"
               min={1}
-              max={DECISION_MAX_CANDIDATES}
+              max={decision.maxCandidates ?? DECISION_MAX_CANDIDATES}
               className="w-24 text-right"
               value={String(reranker.candidate_k ?? DEFAULT_CANDIDATE_K)}
               disabled={disabled}
               onChange={(e) =>
                 setReranker({
-                  candidate_k: Math.min(
-                    DECISION_MAX_CANDIDATES,
+                  candidate_k: Math.min(decision.maxCandidates ?? DECISION_MAX_CANDIDATES,
                     Math.max(1, Number(e.target.value) || 1),
                   ),
                 })

@@ -223,6 +223,8 @@ class Dispatcher(BaseRetriever):
             if policy["mode"] == "off" or reranker is None:
                 return
             pool = min(reranker.pool, settings.DECISION_RELEVANCE_MAX_PASSAGES)
+            if settings.VINHGPT_RERANKER_ENABLED:
+                pool = min(pool, settings.VINHGPT_RERANKER_CANDIDATES)
             policy["candidate_k"] = max(policy["candidate_k"], pool)
             if reranker.threshold:
                 policy["thresholds"][doc_id] = reranker.threshold
@@ -397,8 +399,18 @@ class Dispatcher(BaseRetriever):
                 docs = stage(docs, context)
             except Exception as exc:
                 logger.warning("Retrieval stage failed, skipping: %s", exc)
-        if any("_base" in doc and not doc["_base"] and "relevance" not in doc for doc in docs):
-            docs = [doc for doc in docs if doc.get("_base", True) or "relevance" in doc]
+        bge_applied = context.get("vinhgpt_rerank_applied", False)
+        docs = [
+            doc for doc in docs
+            if (
+                doc.get("_base", True)
+                or "relevance" in doc
+                or (
+                    bge_applied
+                    and "vinhgpt_rerank_score" in doc
+                )
+            )
+        ]
         return docs
 
     @staticmethod
@@ -409,6 +421,9 @@ class Dispatcher(BaseRetriever):
             "query": query,
             "search_query": search_query if isinstance(search_query, str) and search_query else query,
             "retriever": group["retriever"],
+            "vinhgpt_candidate_k": (
+                group.get("relevance") or {}
+            ).get("candidate_k"),
         }
 
     @staticmethod
