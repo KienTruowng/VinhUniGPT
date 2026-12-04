@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Preserve LF for Linux scripts and tokenizer files
+*.sh text eol=lf
+*.tiktoken text eol=lf
