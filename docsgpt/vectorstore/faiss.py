@@ -531,6 +531,30 @@ class FaissStore(BaseVectorStore):
                 results.append((document, float(distance)))
         return results
 
+    def keyword_search(self, question: str, k: int = 10) -> List[Document]:
+        """Vietnamese BM25 retrieval within this source."""
+        from docsgpt.vectorstore.vietnamese_bm25 import VietnameseBM25
+
+        if k <= 0 or not question.strip():
+            return []
+
+        documents = {
+            doc_id: self.documents[doc_id].get("page_content", "")
+            for doc_id in self.index_to_docstore_id.values()
+            if doc_id in self.documents
+        }
+
+        index = VietnameseBM25(documents)
+        results = []
+
+        for doc_id, score in index.search(question, k=k):
+            document = self._to_document(doc_id)
+            if document is not None:
+                results.append(document)
+
+        return results
+
+
     # -- Mutation --------------------------------------------------------
 
     def add_texts(

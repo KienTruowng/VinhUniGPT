@@ -262,7 +262,7 @@ def get_config():
         "auth_type": settings.AUTH_TYPE,
         "requires_auth": settings.AUTH_TYPE in ["simple_jwt", "session_jwt", "oidc"],
         "graphrag_available": graphrag_available(),
-        "hybrid_available": settings.VECTOR_STORE == "pgvector",
+        "hybrid_available": settings.VECTOR_STORE in ("pgvector", "faiss"),
         # What OCR is here, for a source's "Read scanned pages and images"
         # switch: "off" (OCR_ENABLED is off: nothing to switch), "free" (a
         # local engine or the operator's own hardware) or "paid" (its pages
