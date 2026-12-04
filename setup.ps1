@@ -846,7 +846,7 @@ function Prompt-AdvancedSettings {
             "4" { Configure-Integrations }
             "5" { Configure-DocProcessing }
             "6" { Configure-TTS }
-            {$_ -eq "s" -or $_ -eq "S"} { break }
+            {$_ -eq "s" -or $_ -eq "S"} { return }
             default {
                 Write-Host ""
                 Write-ColorText "Invalid choice." -ForegroundColor "Red"
