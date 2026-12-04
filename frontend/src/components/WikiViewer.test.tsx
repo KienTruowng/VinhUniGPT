@@ -163,7 +163,7 @@ describe('WikiViewer', () => {
     expect(text).toContain('Handbook');
     expect(text).toContain('settings.sources.wiki.badge');
     expect(text).toContain(
-      `3 pages · ${(1234).toLocaleString()} tokens · settings.sources.wiki.explainer`,
+      '3 pages · 1,234 tokens · settings.sources.wiki.explainer',
     );
     expect(text).not.toContain('settings.sources.wiki.livingTitle');
   });
@@ -365,9 +365,7 @@ describe('WikiViewer', () => {
     await openEditor();
     await typeDraft('# Hello\n\nLonger body');
     await save();
-    expect(container.textContent).toContain(
-      `3 pages · ${(1734).toLocaleString()} tokens`,
-    );
+    expect(container.textContent).toContain('3 pages · 1,734 tokens');
   });
 
   it('keeps the drawer open with a warning and the draft when the save conflicts', async () => {

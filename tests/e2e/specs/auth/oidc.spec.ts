@@ -67,7 +67,7 @@ test.describe('auth · oidc', () => {
       // SPA discovers oidc mode, bounces through the IdP, and lands back
       // authed — the nav chrome appearing means the loop completed.
       await expect(
-        page.getByRole('link', { name: /new chat/i }).first(),
+        page.getByRole('link', { name: 'Cuộc trò chuyện mới' }),
       ).toBeVisible({ timeout: 20_000 });
 
       const storedToken = await page.evaluate(() =>
@@ -114,17 +114,17 @@ test.describe('auth · oidc', () => {
 
       await page.goto('/');
       await expect(
-        page.getByRole('link', { name: /new chat/i }).first(),
+        page.getByRole('link', { name: 'Cuộc trò chuyện mới' }),
       ).toBeVisible({ timeout: 20_000 });
 
       // Sign out lives in the account menu (ProfileButton.tsx).
-      await page.getByRole('button', { name: 'Account' }).click();
+      await page.getByRole('button', { name: 'Tài khoản' }).click();
       await page.getByTestId('oidc-signout').click();
 
       // Logout chain: backend /logout → IdP end-session → back to the app,
       // which (mock IdP auto-approves) walks straight through a fresh login.
       await expect(
-        page.getByRole('link', { name: /new chat/i }).first(),
+        page.getByRole('link', { name: 'Cuộc trò chuyện mới' }),
       ).toBeVisible({ timeout: 20_000 });
 
       expect(endSessionRequests.length).toBeGreaterThan(0);

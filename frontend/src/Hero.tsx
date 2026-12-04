@@ -1,10 +1,12 @@
+import { BookOpen, FileText, GraduationCap } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
+import { Link } from 'react-router-dom';
 
 import modelService from './api/services/modelService';
-import DocsGPTLogo from './assets/full-logo-b.svg';
-import DocsGPTLogoWhite from './assets/full-logo-w.svg';
+import VinhUniMark from './assets/vinhuni-mark.svg?react';
+import { Button } from './components/ui/button';
 import {
   Select,
   SelectContent,
@@ -16,7 +18,6 @@ import {
 } from './components/ui/select';
 import { selectFolderWorkspaceId } from './components/folders/folderWorkspace';
 import HeroSuggestions from './hero/HeroSuggestions';
-import { useDarkTheme } from './hooks';
 import { groupModels } from './models/modelGroups';
 import {
   selectAvailableModels,
@@ -188,29 +189,64 @@ export default function Hero({
     isRetry?: boolean;
   }) => void;
 }) {
-  const [isDarkTheme] = useDarkTheme();
-
+  const { t } = useTranslation();
   return (
-    <div className="text-foreground flex h-full w-full flex-col items-center justify-between">
-      {/* Header Section */}
-      <div className="flex grow flex-col items-center justify-center pt-8 md:pt-0">
-        <div className="mb-4 flex items-center">
-          <img
-            className="h-7 w-auto"
-            src={isDarkTheme ? DocsGPTLogoWhite : DocsGPTLogo}
-            alt="DocsGPT"
+    <div className="text-foreground flex min-h-full w-full flex-col items-center px-2 sm:px-4">
+      <div className="flex w-full grow flex-col items-center justify-center gap-5 py-6 text-center sm:gap-6">
+        <div className="flex max-w-2xl flex-col items-center gap-3">
+          <VinhUniMark
+            aria-hidden
+            className="text-primary mb-1 size-14 sm:size-16"
           />
+          <p className="text-link text-sm font-semibold">
+            {t('brand.university')}
+          </p>
+          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+            {t('brand.name')}
+          </h1>
+          <p className="text-muted-foreground max-w-md text-sm leading-relaxed sm:text-base">
+            {t('brand.home.description')}
+          </p>
         </div>
-        {/* Model Selector */}
-        <div className="relative w-72">
+        <div className="w-full max-w-64">
           <HeroModelSelect />
+        </div>
+        <div className="flex w-full flex-wrap justify-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            shape="pill"
+            onClick={() =>
+              handleQuestion({ question: t('brand.home.trainingQuestion') })
+            }
+          >
+            <GraduationCap aria-hidden />
+            {t('brand.home.training')}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            shape="pill"
+            onClick={() =>
+              handleQuestion({ question: t('brand.home.assessmentQuestion') })
+            }
+          >
+            <FileText aria-hidden />
+            {t('brand.home.assessment')}
+          </Button>
+          <Button variant="outline" shape="pill" asChild>
+            <Link to="/settings/knowledge">
+              <BookOpen aria-hidden />
+              {t('settings.sources.label')}
+            </Link>
+          </Button>
         </div>
       </div>
 
       {/* Room for the most rows there can be (four 40px rows), filled from
           the bottom, so the logo above doesn't move as rows come and go. */}
       <div
-        className="mb-3 flex min-h-40 w-full max-w-full flex-col justify-end"
+        className="mb-3 flex w-full max-w-full flex-col justify-end sm:min-h-40"
         data-testid="hero-suggestions-slot"
       >
         <HeroSuggestions onAsk={(question) => handleQuestion({ question })} />

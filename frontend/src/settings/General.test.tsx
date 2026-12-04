@@ -77,6 +77,7 @@ describe('General sections', () => {
     expect(headings).toEqual([
       'settings.general.sections.appearance',
       'settings.general.sections.models',
+      'brand.attribution.title',
       'settings.general.sections.dangerZone',
     ]);
     expect(container.textContent).not.toContain('settings.general.prompt');

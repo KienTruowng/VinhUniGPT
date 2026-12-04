@@ -1,6 +1,8 @@
 // happy-dom's localStorage lives on `window`; slices read the bare
 // global at module-load. Install a Map-backed shim on globalThis.
-const store = new Map<string, string>();
+// Existing assertions use English copy. Tests of locale detection change
+// this preference before importing the application i18n instance.
+const store = new Map<string, string>([['docsgpt-locale', 'en']]);
 const shim = {
   getItem: (k: string) => (store.has(k) ? store.get(k)! : null),
   setItem: (k: string, v: string) => {

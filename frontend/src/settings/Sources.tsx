@@ -1628,15 +1628,8 @@ export default function Sources({
             />
           </div>
         ) : null}
-        {/* At the root the intro, then whose sources these are. */}
-        {inFolder ? null : (
-          <div className="mb-5">
-            <p className="text-muted-foreground text-sm leading-6">
-              {t('settings.sources.subtitle')}
-            </p>
-          </div>
-        )}
         <PageToolbar
+          intro={inFolder ? undefined : t('settings.sources.subtitle')}
           search={
             <SearchInput
               maxLength={256}

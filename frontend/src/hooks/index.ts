@@ -157,7 +157,7 @@ export function useDarkTheme() {
     // `.dark` class above has flipped it.
     const color =
       getComputedStyle(document.body).getPropertyValue('--sidebar').trim() ||
-      (isDarkTheme ? '#161616' : '#fbfbfb');
+      (isDarkTheme ? '#101826' : '#f0f4fb');
     document.head
       .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
       .forEach((m) => {

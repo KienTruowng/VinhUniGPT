@@ -677,7 +677,7 @@ export default function Conversation() {
             own width. */}
           <div
             className={cn(
-              'z-10 flex h-auto w-full flex-col items-end self-center rounded-2xl py-1',
+              'z-10 flex h-auto w-full flex-col items-end self-center rounded-2xl pt-1',
               isCompanionDocked
                 ? 'max-w-290'
                 : 'max-w-290 md:w-10/12 lg:w-9/12 xl:w-8/12 2xl:w-7/12',
@@ -704,7 +704,7 @@ export default function Conversation() {
               />
             </div>
 
-            <p className="text-muted-foreground hidden w-full self-center bg-transparent py-2 text-center text-xs md:inline">
+            <p className="text-muted-foreground w-full self-center px-4 py-2 text-center text-xs">
               {t('tagline')}
             </p>
           </div>

@@ -104,8 +104,12 @@ describe('curatedErrorText', () => {
       resets_at: '2026-12-01T00:00:00+00:00',
     });
     expect(text).toMatch(/^conversation\.quotaExceeded\.cost /);
-    expect(text).toContain('"used":"$5.25"');
-    expect(text).toContain('"limit":"$5.00"');
+    const usd = new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency: 'USD',
+    });
+    expect(text).toContain(`"used":${JSON.stringify(usd.format(5.25))}`);
+    expect(text).toContain(`"limit":${JSON.stringify(usd.format(5))}`);
     expect(text).toMatch(/"resetsAt":"[^"]*2026[^"]*"/);
   });
 

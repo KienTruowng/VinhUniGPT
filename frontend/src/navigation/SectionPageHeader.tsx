@@ -88,15 +88,23 @@ export default function SectionPageHeader({
   className?: string;
 }) {
   const { t } = useTranslation();
+  const Icon = item?.icon;
   return (
     <div className={cn('flex flex-col', className)}>
       <SectionBackLink section={section} />
-      <h1 className="text-foreground text-2xl font-bold">
-        {title ??
-          (item && section.pageTitle !== 'section'
-            ? t(item.labelKey)
-            : (section.title ?? t(section.titleKey)))}
-      </h1>
+      <div className="border-border flex items-center gap-3 border-b pb-4">
+        {Icon && (
+          <span className="bg-secondary text-secondary-foreground flex size-10 shrink-0 items-center justify-center rounded-xl">
+            <Icon className="size-5" aria-hidden />
+          </span>
+        )}
+        <h1 className="text-foreground min-w-0 text-2xl font-bold tracking-tight sm:text-3xl">
+          {title ??
+            (item && section.pageTitle !== 'section'
+              ? t(item.labelKey)
+              : (section.title ?? t(section.titleKey)))}
+        </h1>
+      </div>
     </div>
   );
 }

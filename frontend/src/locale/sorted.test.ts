@@ -6,6 +6,7 @@ import es from './es.json';
 import fr from './fr.json';
 import jp from './jp.json';
 import ru from './ru.json';
+import vi from './vi.json';
 import zhTW from './zh-TW.json';
 import zh from './zh.json';
 
@@ -13,7 +14,7 @@ import zh from './zh.json';
 // the end of a section. `npm run locale:sort` puts a file back in order.
 type Tree = { [key: string]: string | Tree };
 
-const LOCALES = { de, en, es, fr, jp, ru, zh, zhTW };
+const LOCALES = { de, en, es, fr, jp, ru, vi, zh, zhTW };
 
 const unsortedPaths = (tree: Tree, prefix = ''): string[] =>
   Object.entries(tree).flatMap(([key, value], index, entries) => {

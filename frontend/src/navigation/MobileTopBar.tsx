@@ -53,8 +53,7 @@ type TitleAction = {
  * The phone-width top bar (below `lg`): sidebar toggle, the current chat or
  * agent name, then new chat and the account menu.
  *
- * It sits on the page surface with no border; the content fades out under a
- * gradient instead. On a conversation or agent the title opens a menu with
+ * On a conversation or agent the title opens a menu with
  * the chat's actions, so they are reachable without opening the sidebar.
  *
  * @param onOpenSidebar Opens the sidebar sheet.
@@ -228,7 +227,7 @@ export default function MobileTopBar({
 
   return (
     <>
-      <div className="bg-background relative z-10 flex h-14 w-full items-center gap-1 px-2 lg:hidden">
+      <div className="bg-sidebar border-border relative z-10 flex h-14 w-full items-center gap-1 border-b px-2 lg:hidden">
         <IconButton
           label={t('navigation.openSidebar')}
           side="bottom"
@@ -251,11 +250,6 @@ export default function MobileTopBar({
           )}
           <ProfileButton size="xs" />
         </div>
-        {/* Replaces a border: the content dissolves under the bar. */}
-        <div
-          aria-hidden
-          className="from-background pointer-events-none absolute inset-x-0 top-full h-6 bg-linear-to-b to-transparent"
-        />
       </div>
       {conversationId && (
         <ConfirmationModal

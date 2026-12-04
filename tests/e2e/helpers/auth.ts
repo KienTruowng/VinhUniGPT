@@ -35,6 +35,8 @@ export async function injectTokenBeforeNavigation(
   await context.addInitScript((t: string) => {
     try {
       window.localStorage.setItem('authToken', t);
+      // Most authenticated specs still address controls by their English labels.
+      window.localStorage.setItem('docsgpt-locale', 'en');
     } catch {
       // localStorage may be unavailable on about:blank-style pages; the first
       // real navigation will re-run this init script with a valid origin.

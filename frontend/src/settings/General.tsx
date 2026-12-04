@@ -20,16 +20,14 @@ import { selectCurrentWorkspace } from '../workspace/workspaceSlice';
 import TaskModelSection from './TaskModelSection';
 
 export default function General() {
-  const {
-    t,
-    i18n: { changeLanguage },
-  } = useTranslation();
+  const { t, i18n } = useTranslation();
   const themes = [
     { value: 'Light', label: t('settings.general.light') },
     { value: 'Dark', label: t('settings.general.dark') },
   ];
 
   const languageOptions = [
+    { label: 'Tiếng Việt', value: 'vi' },
     { label: 'English', value: 'en' },
     { label: 'Deutsch', value: 'de' },
     { label: 'Español', value: 'es' },
@@ -40,9 +38,7 @@ export default function General() {
     { label: 'Русский', value: 'ru' },
   ];
   const [isDarkTheme, toggleTheme] = useDarkTheme();
-  const [selectedTheme, setSelectedTheme] = React.useState(
-    isDarkTheme ? 'Dark' : 'Light',
-  );
+  const selectedTheme = isDarkTheme ? 'Dark' : 'Light';
   const dispatch = useDispatch();
   // Delete all clears the chats of the workspace the app is in.
   const workspace = useSelector(selectCurrentWorkspace);
@@ -52,21 +48,6 @@ export default function General() {
       : t('workspace.switcher.personal');
   const themeId = React.useId();
   const languageId = React.useId();
-  const locale = localStorage.getItem('docsgpt-locale');
-  // Fall back to English when the stored locale is not one we offer. Without
-  // the fallback `find` returns undefined, the effect below writes the string
-  // "undefined" into localStorage, and every subsequent load fails the same
-  // lookup — the picker renders blank and can never recover.
-  const [selectedLanguage, setSelectedLanguage] = React.useState(
-    languageOptions.find((option) => option.value === locale) ??
-      languageOptions[0],
-  );
-
-  React.useEffect(() => {
-    if (!selectedLanguage?.value) return;
-    localStorage.setItem('docsgpt-locale', selectedLanguage.value);
-    changeLanguage(selectedLanguage.value);
-  }, [selectedLanguage, changeLanguage]);
   return (
     <div>
       <PageToolbar intro={t('settings.general.subtitle')} divider />
@@ -83,7 +64,6 @@ export default function General() {
               <Select
                 value={selectedTheme}
                 onValueChange={(value) => {
-                  setSelectedTheme(value);
                   if (value !== selectedTheme) toggleTheme();
                 }}
               >
@@ -111,11 +91,8 @@ export default function General() {
               stack
             >
               <Select
-                value={selectedLanguage?.value}
-                onValueChange={(value) => {
-                  const opt = languageOptions.find((o) => o.value === value);
-                  if (opt) setSelectedLanguage(opt);
-                }}
+                value={i18n.resolvedLanguage ?? i18n.language}
+                onValueChange={(value) => void i18n.changeLanguage(value)}
               >
                 <SelectTrigger
                   id={languageId}
@@ -137,6 +114,28 @@ export default function General() {
           </SettingRows>
         </section>
         <TaskModelSection />
+        <Card variant="subtle" padding="lg">
+          <SectionHeader
+            title={t('brand.attribution.title')}
+            description={t('brand.attribution.description')}
+          />
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <Button asChild variant="link" size="text">
+              <a
+                href="https://github.com/arc53/DocsGPT"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t('brand.attribution.source')}
+              </a>
+            </Button>
+            <Button asChild variant="link" size="text">
+              <a href="/licenses/docsgpt.txt" target="_blank" rel="noreferrer">
+                {t('brand.attribution.license')}
+              </a>
+            </Button>
+          </div>
+        </Card>
         <Card
           tone="destructive"
           padding="lg"

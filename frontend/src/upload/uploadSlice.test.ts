@@ -408,7 +408,7 @@ describe('source.ingest.failed', () => {
     expect(state.tasks[0].status).toBe('failed');
     expect(state.tasks[0].errorMessage).toBe(
       i18n.t('modals.uploadDoc.progress.tooManyFiles', {
-        limit: (10000).toLocaleString(),
+        limit: (10000).toLocaleString(i18n.language),
       }),
     );
     expect(state.tasks[0].errorMessage).toContain('files');

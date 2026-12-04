@@ -76,7 +76,7 @@ export default function ToolsTrigger({
           variant="outline"
           size="sm"
           shape="pill"
-          className="max-w-[130px] justify-start"
+          className="max-w-36 justify-start"
           aria-label={
             count > 0
               ? t('settings.tools.triggerLabel', {

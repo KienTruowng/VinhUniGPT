@@ -63,6 +63,7 @@ test.describe('auth · simple_jwt', () => {
 
       const modal = page.getByTestId('jwt-modal');
       await modal.waitFor({ state: 'visible' });
+      await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
 
       await page.getByTestId('jwt-token-input').fill(token);
       await page.getByTestId('jwt-token-submit').click();
@@ -71,7 +72,7 @@ test.describe('auth · simple_jwt', () => {
 
       // Main UI now rendered — same resilient selector as session_jwt.spec.
       await expect(
-        page.getByRole('link', { name: /new chat/i }).first(),
+        page.getByRole('link', { name: 'Cuộc trò chuyện mới' }),
       ).toBeVisible();
 
       // Token round-trip: exactly what we submitted is what's stored.

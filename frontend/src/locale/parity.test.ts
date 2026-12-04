@@ -6,6 +6,7 @@ import es from './es.json';
 import fr from './fr.json';
 import jp from './jp.json';
 import ru from './ru.json';
+import vi from './vi.json';
 import zhTW from './zh-TW.json';
 import zh from './zh.json';
 
@@ -31,6 +32,10 @@ const LOCALES = { de, es, fr, jp, ru, zh, zhTW };
 const english = userFacing(en);
 
 describe('locale parity with en', () => {
+  it('has only valid keys in the Vietnamese catalogue, which falls back to en', () => {
+    expect([...userFacing(vi)].filter((key) => !english.has(key))).toEqual([]);
+  });
+
   it.each(Object.entries(LOCALES))(
     '%s has every user-facing key en has',
     (_name, locale) => {

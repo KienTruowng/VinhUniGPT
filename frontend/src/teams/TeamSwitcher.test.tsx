@@ -320,7 +320,7 @@ describe('TeamSwitcher marks', () => {
       render(collapsed);
       const mark = dot(trigger())!.parentElement!;
       expect(mark.className).toContain('relative');
-      expect(mark.querySelector('img')).not.toBeNull();
+      expect(mark.querySelector('[data-slot="avatar"] svg')).not.toBeNull();
       expect(dot(trigger())!.className).toContain('absolute');
     }
   });

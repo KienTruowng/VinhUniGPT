@@ -161,7 +161,7 @@ export const SharedConversation = () => {
   return (
     <>
       <DocumentHead
-        title={`DocsGPT | ${title}`}
+        title={`${t('brand.name')} | ${title}`}
         description={t('sharedConv.metaDescription')}
         robots="noindex, nofollow"
         ogTitle={title}
@@ -180,7 +180,7 @@ export const SharedConversation = () => {
           <p className="text-muted-foreground text-sm">
             {t('sharedConv.subtitle')}{' '}
             <Button variant="link" size="text" asChild>
-              <a href="/">DocsGPT</a>
+              <a href="/">{t('brand.name')}</a>
             </Button>
           </p>
           <p className="text-muted-foreground min-h-5 text-sm">{date}</p>

@@ -1429,7 +1429,7 @@
     "account": "帳戶",
     "accountDisabled": "您的帳戶已被停用。請聯絡您的管理員。",
     "notAuthorized": "您的帳戶未獲授權存取此工作區。請改用其他帳戶登入，或聯絡您的管理員。",
-    "signInToContinue": "登入以繼續使用 DocsGPT",
+    "signInToContinue": "登入以繼續使用 VinhUniGPT",
     "signInWith": "使用 {{provider}} 登入",
     "signInWithSSO": "使用 SSO 登入",
     "signOut": "登出"
@@ -1513,6 +1513,23 @@
       "person_request_expired": "請求已過期",
       "trigger": "已收到 Webhook"
     }
+  },
+  "brand": {
+    "attribution": {
+      "description": "VinhUniGPT 以 Arc53 的開放原始碼專案 DocsGPT 為基礎。",
+      "license": "MIT 授權條款",
+      "source": "DocsGPT 原始碼",
+      "title": "關於 VinhUniGPT"
+    },
+    "home": {
+      "assessment": "學業評量",
+      "assessmentQuestion": "根據學校本科教學規定，學業成績如何評定？",
+      "description": "查閱校規，並針對您有權存取的文件提出問題。",
+      "training": "教學規定",
+      "trainingQuestion": "學校的教學規定對選課有什麼要求？"
+    },
+    "name": "VinhUniGPT",
+    "university": "榮市大學"
   },
   "cancel": "取消",
   "chat": "對話",
@@ -2784,7 +2801,7 @@
       },
       "removeFile": "移除 {{name}}",
       "repoUrl": "儲存庫 URL",
-      "select": "選擇如何將文件上傳到 DocsGPT",
+      "select": "選擇如何將文件上傳到 VinhUniGPT",
       "selectFolder": "或選擇整個資料夾",
       "selectSource": "新增知識",
       "selectedFiles": "已選擇的檔案",
@@ -4213,7 +4230,7 @@
         "dangerZone": "危險操作",
         "models": "模型"
       },
-      "subtitle": "選擇 DocsGPT 的外觀、介面語言，以及執行其自身任務的模型。",
+      "subtitle": "選擇 VinhUniGPT 的外觀、介面語言，以及執行其自身任務的模型。",
       "taskModel": "任務模型",
       "taskModelDescription": "用於草擬表單、建立知識圖譜和檢查監控。對話使用代理的模型。",
       "taskModelFailed": "{{model}} 無法執行你的上一個任務：其提供者拒絕了 API 金鑰。請選擇其他模型，或請管理員檢查金鑰。",
@@ -4837,7 +4854,7 @@
         "partial": "部分索引：已索引 {{total}} 個檔案中的 {{indexed}} 個，上限 {{limit}} 個令牌。",
         "partialHint": "將資料夾拆分為較小的來源、選擇子資料夾或刪除重複檔案，以索引其餘部分。"
       },
-      "subtitle": "DocsGPT 可以搜尋和引用的內容：上傳的檔案、網站、Wiki，以及從連線同步的內容。",
+      "subtitle": "VinhUniGPT 可以搜尋和引用的內容：上傳的檔案、網站、Wiki，以及從連線同步的內容。",
       "syncConfirmation": "要同步「{{sourceName}}」嗎？",
       "syncConsequence": "其內容會從您的雲端儲存空間更新，可能會覆寫您對個別區塊所做的編輯。",
       "syncDone": "完成",
@@ -5786,9 +5803,9 @@
     }
   },
   "sharedConv": {
-    "button": "開始使用 DocsGPT",
-    "meta": "DocsGPT 使用生成式 AI，請使用原始資料來源審閱重要資訊。",
-    "metaDescription": "使用 DocsGPT 分享的對話",
+    "button": "開始使用 VinhUniGPT",
+    "meta": "VinhUniGPT 使用生成式 AI，請使用原始資料來源審閱重要資訊。",
+    "metaDescription": "使用 VinhUniGPT 分享的對話",
     "subtitle": "使用以下工具建立"
   },
   "sidePanel": {
@@ -5798,7 +5815,7 @@
     "expand": "展開"
   },
   "sourceDocs": "原始文件",
-  "tagline": "DocsGPT 使用生成式 AI，請使用原始資料來源審閱重要資訊。",
+  "tagline": "VinhUniGPT 使用生成式 AI，請使用原始資料來源審閱重要資訊。",
   "teamAccess": {
     "editor": "編輯者",
     "viewer": "檢視者"

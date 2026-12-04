@@ -12,13 +12,13 @@ import Admin from './admin';
 import Agents from './agents';
 import SharedAgentGate from './agents/SharedAgentGate';
 import { selectWorkflowPreviewOpen } from './agents/workflow/workflowPreviewSlice';
-import DocsGPTMark from './assets/logo-b.svg';
-import DocsGPTMarkWhite from './assets/logo-w.svg';
+import VinhUniMark from './assets/vinhuni-mark.svg?react';
 import ActionButtons from './components/ActionButtons';
 import AdminRoute from './components/AdminRoute';
 import ErrorBoundary from './components/ErrorBoundary';
 import { LoadingState } from '@/components/ui/loading-state';
 import { Button } from './components/ui/button';
+import { Card } from './components/ui/card';
 import { ToastViewport } from './components/ui/toast';
 import {
   createToastAvoidRegistry,
@@ -28,7 +28,7 @@ import UploadToast from './components/UploadToast';
 import Conversation from './conversation/Conversation';
 import { SharedConversation } from './conversation/SharedConversation';
 import { EventStreamProvider } from './events/EventStreamProvider';
-import { useDarkTheme, useMediaQuery } from './hooks';
+import { MOBILE_QUERY, useDarkTheme, useMediaQuery } from './hooks';
 import useDataInitializer from './hooks/useDataInitializer';
 import useTokenAuth from './hooks/useTokenAuth';
 import ConnectorCallback from './connectors/ConnectorCallback';
@@ -67,8 +67,6 @@ function AuthWrapper({ children }: { children: React.ReactNode }) {
     retryOidcLogin,
   } = useTokenAuth();
   useDataInitializer(isAuthLoading, authType);
-  const [isDarkTheme] = useDarkTheme();
-
   if (oidcFailed) {
     const message =
       oidcErrorCode === 'not_authorized'
@@ -77,24 +75,33 @@ function AuthWrapper({ children }: { children: React.ReactNode }) {
           ? t('auth.accountDisabled')
           : t('auth.signInToContinue');
     return (
-      <div className="flex h-dvh flex-col items-center justify-center gap-6">
-        <img
-          src={isDarkTheme ? DocsGPTMarkWhite : DocsGPTMark}
-          alt="DocsGPT"
-          className="h-14 w-auto"
-        />
-        <p className="text-foreground max-w-md px-6 text-center text-sm">
-          {message}
-        </p>
-        <Button
-          type="button"
-          onClick={retryOidcLogin}
-          shape="pill"
-          data-testid="oidc-signin"
-        >
-          {t('auth.signInWith', { provider: oidcProviderName || 'SSO' })}
-        </Button>
-      </div>
+      <main className="auth-brand-surface flex h-dvh items-center justify-center overflow-auto p-4">
+        <Card variant="outline" padding="lg" className="w-full max-w-md">
+          <div className="flex flex-col items-center gap-4 py-4 text-center">
+            <VinhUniMark className="text-primary size-14" aria-hidden />
+            <div>
+              <p className="text-link mb-2 text-sm font-semibold">
+                {t('brand.university')}
+              </p>
+              <h1 className="text-foreground text-3xl font-bold">
+                {t('brand.name')}
+              </h1>
+            </div>
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              {message}
+            </p>
+            <Button
+              type="button"
+              onClick={retryOidcLogin}
+              shape="pill"
+              className="mt-1 w-full"
+              data-testid="oidc-signin"
+            >
+              {t('auth.signInWith', { provider: oidcProviderName || 'SSO' })}
+            </Button>
+          </div>
+        </Card>
+      </main>
     );
   }
   if (isAuthLoading) {
@@ -105,7 +112,9 @@ function AuthWrapper({ children }: { children: React.ReactNode }) {
 
 function MainLayout() {
   const { isMobile } = useMediaQuery();
-  const [navOpen, setNavOpen] = useState(!isMobile);
+  const [navOpen, setNavOpen] = useState(
+    () => !window.matchMedia(MOBILE_QUERY).matches,
+  );
   const location = useLocation();
   // Settings and admin pages keep the profile menu but drop the chat actions:
   // the conversation now survives the trip, so "share" would target a chat

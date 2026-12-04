@@ -4,9 +4,6 @@ import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { Check, ChevronsUpDown, Plus, Settings, User } from 'lucide-react';
 
-import DocsGPTMark from '../assets/logo-b.svg';
-import DocsGPTMarkWhite from '../assets/logo-w.svg';
-import { useDarkTheme } from '../hooks';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -101,7 +98,6 @@ export default function TeamSwitcher({
   const { id: currentId, workspace, role, isTeam, switchTo } = useWorkspace();
   const workspaces = useSelector(selectWorkspaces);
   const counts = useSelector(selectNeedsYouCounts);
-  const [isDarkTheme] = useDarkTheme();
   const elsewhereId = useId();
 
   const waitingIn = (id: string) => counts?.workspaces[id]?.total ?? 0;
@@ -169,17 +165,13 @@ export default function TeamSwitcher({
     ? t('workspace.switcher.teamRole', { role: roleWord(role) })
     : t('workspace.switcher.onlyYou');
 
-  // The mark leading the row: the team's initial, or the DocsGPT mark in
-  // Personal. A solid square reads heavier than the dino, so the team mark
-  // keeps a little margin to align with the labels below it.
+  // The initial identifies a team, while the person icon identifies Personal.
   const logo = isTeam ? (
     <TeamInitial name={workspace.name} className="mx-1" />
   ) : (
-    <img
-      className="h-6 w-auto shrink-0"
-      src={isDarkTheme ? DocsGPTMarkWhite : DocsGPTMark}
-      alt={t('teams.switcher.logoAlt')}
-    />
+    <Avatar size="xs" shape="square" variant="icon" className="mx-1">
+      <User className="size-4" aria-hidden />
+    </Avatar>
   );
   // The mark with the waiting dot on its corner, on the rail and in the open
   // sidebar alike, so the dot never takes width from the name.

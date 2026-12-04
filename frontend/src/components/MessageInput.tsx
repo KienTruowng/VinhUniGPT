@@ -1847,7 +1847,7 @@ export default function MessageInput({
       <div
         ref={composerRef}
         translate="no"
-        className="border-border bg-card relative flex w-full flex-col rounded-3xl border"
+        className="border-input bg-card focus-within:border-ring relative flex w-full flex-col rounded-3xl border shadow-sm transition-colors"
       >
         <AttachmentChipList
           attachments={attachments}

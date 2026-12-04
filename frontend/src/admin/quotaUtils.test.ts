@@ -137,6 +137,14 @@ describe('usagePercent', () => {
 });
 
 describe('labels', () => {
+  const formattedUsd = (value: number, digits: number) =>
+    value.toLocaleString(undefined, {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
+
   it('describes budgets', () => {
     expect(describeBudget(null, true, 'tokens')).toBe('Unlimited');
     expect(describeBudget(null, false, 'cost')).toBe('—');
@@ -144,21 +152,23 @@ describe('labels', () => {
   });
 
   it.each([
-    [0.00005, '$0.00005'],
-    [0.00003, '$0.00003'],
-    [0.00000001, '$0.00000001'],
-    [0.00012345, '$0.00012345'],
-    [0.0123, '$0.0123'],
-    [0.5, '$0.50'],
-    [25, '$25.00'],
-    [0, '$0.00'],
-    [null, '$0.00'],
-  ])('shows a cost of %s without rounding it to nothing', (value, shown) => {
-    expect(fmtUsd(value)).toBe(shown);
+    [0.00005, 5],
+    [0.00003, 5],
+    [0.00000001, 8],
+    [0.00012345, 8],
+    [0.0123, 4],
+    [0.5, 2],
+    [25, 2],
+    [0, 2],
+    [null, 2],
+  ])('shows a cost of %s without rounding it to nothing', (value, digits) => {
+    expect(fmtUsd(value)).toBe(formattedUsd(value ?? 0, digits));
   });
 
   it('describes a limit under a cent in full', () => {
-    expect(describeBudget(0.00005, false, 'cost')).toBe('$0.00005');
+    expect(describeBudget(0.00005, false, 'cost')).toBe(
+      formattedUsd(0.00005, 5),
+    );
   });
 
   it('names the layer a limit came from', () => {

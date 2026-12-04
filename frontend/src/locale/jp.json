@@ -1429,7 +1429,7 @@
     "account": "アカウント",
     "accountDisabled": "アカウントが無効化されています。管理者にお問い合わせください。",
     "notAuthorized": "このアカウントにはこのワークスペースへのアクセス権がありません。別のアカウントでサインインするか、管理者にお問い合わせください。",
-    "signInToContinue": "続行するにはDocsGPTにサインインしてください",
+    "signInToContinue": "続行するにはVinhUniGPTにサインインしてください",
     "signInWith": "{{provider}}でサインイン",
     "signInWithSSO": "SSOでサインイン",
     "signOut": "サインアウト"
@@ -1513,6 +1513,23 @@
       "person_request_expired": "依頼の期限切れ",
       "trigger": "Webhook を受信しました"
     }
+  },
+  "brand": {
+    "attribution": {
+      "description": "VinhUniGPTはArc53のオープンソースプロジェクトDocsGPTを基盤としています。",
+      "license": "MITライセンス",
+      "source": "DocsGPTのソースコード",
+      "title": "VinhUniGPTについて"
+    },
+    "home": {
+      "assessment": "成績評価",
+      "assessmentQuestion": "学部の規程では学業成績をどのように評価しますか？",
+      "description": "大学の規程を検索し、閲覧できる文書について質問できます。",
+      "training": "履修規程",
+      "trainingQuestion": "大学の履修規程では科目登録についてどのように定めていますか？"
+    },
+    "name": "VinhUniGPT",
+    "university": "ヴィン大学"
   },
   "cancel": "キャンセル",
   "chat": "チャット",
@@ -2784,7 +2801,7 @@
       },
       "removeFile": "{{name}} を取り除く",
       "repoUrl": "リポジトリURL",
-      "select": "ドキュメントを DocsGPT にアップロードする方法を選択します",
+      "select": "ドキュメントを VinhUniGPT にアップロードする方法を選択します",
       "selectFolder": "またはフォルダごと選択",
       "selectSource": "ナレッジを追加",
       "selectedFiles": "選択されたファイル",
@@ -4213,7 +4230,7 @@
         "dangerZone": "危険な操作",
         "models": "モデル"
       },
-      "subtitle": "DocsGPTの外観、表示言語、独自のタスクを実行するモデルを選択します。",
+      "subtitle": "VinhUniGPTの外観、表示言語、独自のタスクを実行するモデルを選択します。",
       "taskModel": "タスクモデル",
       "taskModelDescription": "フォームの下書き、ナレッジグラフの構築、モニターのチェックを行います。チャットではエージェントのモデルを使用します。",
       "taskModelFailed": "{{model}} で前回のタスクを実行できませんでした。プロバイダーが API キーを拒否しました。別のモデルを選ぶか、管理者にキーの確認を依頼してください。",
@@ -4837,7 +4854,7 @@
         "partial": "一部のみ：{{total}} 件中 {{indexed}} 件のファイルをインデックス済み、上限 {{limit}} トークン。",
         "partialHint": "残りをインデックスするには、フォルダをより小さいソースに分割するか、サブフォルダを選ぶか、重複を削除してください。"
       },
-      "subtitle": "DocsGPT が検索・引用できるコンテンツ：アップロード、ウェブサイト、Wiki、接続から同期したコンテンツ。",
+      "subtitle": "VinhUniGPT が検索・引用できるコンテンツ：アップロード、ウェブサイト、Wiki、接続から同期したコンテンツ。",
       "syncConfirmation": "「{{sourceName}}」を同期しますか？",
       "syncConsequence": "クラウドストレージから内容が更新されるため、個々のチャンクに加えた編集が上書きされる場合があります。",
       "syncDone": "完了",
@@ -5786,9 +5803,9 @@
     }
   },
   "sharedConv": {
-    "button": "DocsGPT を始める",
-    "meta": "DocsGPT は GenAI を使用しています、情報源を使用して重要情報を確認してください。",
-    "metaDescription": "DocsGPT で共有された会話",
+    "button": "VinhUniGPT を始める",
+    "meta": "VinhUniGPT は GenAI を使用しています、情報源を使用して重要情報を確認してください。",
+    "metaDescription": "VinhUniGPT で共有された会話",
     "subtitle": "作成者"
   },
   "sidePanel": {
@@ -5798,7 +5815,7 @@
     "expand": "拡大"
   },
   "sourceDocs": "ソース",
-  "tagline": "DocsGPTはGenAIを使用しています。重要な情報はソースで確認してください。",
+  "tagline": "VinhUniGPTはGenAIを使用しています。重要な情報はソースで確認してください。",
   "teamAccess": {
     "editor": "編集者",
     "viewer": "閲覧者"

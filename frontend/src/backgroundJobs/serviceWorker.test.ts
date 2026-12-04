@@ -129,7 +129,7 @@ describe('service worker', () => {
       },
     });
     expect(self.registration.showNotification).toHaveBeenCalledWith(
-      'DocsGPT',
+      'VinhUniGPT',
       expect.objectContaining({ body: 'plain words' }),
     );
   });

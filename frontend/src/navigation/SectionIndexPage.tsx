@@ -34,7 +34,7 @@ export default function SectionIndexPage({ section }: { section: Section }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <h1 className="text-foreground text-2xl font-bold">
+      <h1 className="text-foreground border-border border-b pb-4 text-2xl font-bold tracking-tight sm:text-3xl">
         {section.title ?? t(section.titleKey)}
       </h1>
       <div className="flex flex-col gap-6">

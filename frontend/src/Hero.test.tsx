@@ -249,7 +249,7 @@ describe('Hero suggestions', () => {
     );
     // Four md rows (40px each) at the bottom of the slot.
     expect(slot?.className.split(' ')).toEqual(
-      expect.arrayContaining(['min-h-40', 'justify-end']),
+      expect.arrayContaining(['sm:min-h-40', 'justify-end']),
     );
   });
 

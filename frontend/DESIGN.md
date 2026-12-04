@@ -43,7 +43,7 @@ through `@theme inline`, so `bg-`, `text-`, `border-`, `ring-`, `fill-` and
 | `muted`, `muted-foreground`             | quiet fills and secondary text, icons, placeholders, timestamps                                                                                              | `bg-gray-100/200`, `text-gray-400/500/600`, `dark:text-gray-400`    |
 | `accent`, `accent-foreground`           | hover and selected fills                                                                                                                                     | `hover:bg-gray-100`, `dark:hover:bg-gray-700`                       |
 | `border`, `input`, `ring`               | dividers, field borders (fields use `border-input`, `fieldFrame`), focus rings                                                                               | `border-gray-200/300`, `dark:border-gray-600/700`                   |
-| `primary`, `primary-foreground`         | brand purple: primary actions, selected states                                                                                                               | `bg-purple-*`, `text-purple-*`, `#7D54D1`, `#A076F6`                |
+| `primary`, `primary-foreground`         | VinhUniGPT blue for primary actions and selected states                                                                                                       | raw brand colours                                                |
 | `link`                                  | text links: the Button `link` variant, `text-link`                                                                                                           | `text-primary` on a link                                            |
 | `secondary`, `secondary-foreground`     | pressed and active toggles (a brand tint), secondary buttons, the question bubble                                                                            | `bg-accent` on an active icon button                                |
 | `destructive`, `destructive-foreground` | errors, failed states, dangerous actions                                                                                                                     | `text-red-*`, `bg-red-50/100`, `#B42318`, `#E60000`                 |
@@ -67,20 +67,11 @@ dark card, `destructive` is 2.9:1 and the others are 5.5:1 or more. Do not
 use them for long body text; they are for badges, icons, short labels and
 fills.
 
-`muted-foreground` is #6b6b6b in light: 5.33:1 on white, 4.93:1 on `muted`,
-4.51:1 on `accent` and 4.67:1 on `secondary`, so muted text passes AA on a
-hovered or open row too. Dark keeps #a1a1a1; its one known exception is a
-dark hover (4.06:1 on `accent`). JS fallbacks for the token (chart and graph
-colours read at runtime) use the same #6b6b6b.
-
-The dark `primary` (#8855f1) is set so white text on it reaches 4.55:1 on
-every default Button. As text on the dark surfaces it is below 4.5:1 (3.45:1
-on background, 3.06:1 on card), so `text-primary` in dark passes only as large
-or UI text. Links use `link` instead (`text-link`, the Button `link` variant):
-an alias of `primary` in light and of `secondary-foreground` (#b89cf8) in dark,
-6.84:1 on background and 6.07:1 on card. It is the citation pill's colour, and
-close to the white text in lightness, so a link is told from the text by hue
-and its hover underline. `ring` and `secondary` keep the lighter #976af3.
+`muted-foreground` reaches 5.32:1 on the light `accent` surface and 5.83:1
+on the dark `accent` surface. The dark `primary` (#2864cb) reaches 5.56:1
+with white button text. Use `link` for inline links and small blue text. It
+resolves to `primary` in light mode and `secondary-foreground` (#a9c9ff)
+in dark mode. The citation pill uses the same link colour.
 
 Chart colours are not a separate palette. `chart-1` to `chart-5` alias
 `primary`, `info`, `success`, `warning` and `destructive`, in that order,
@@ -143,9 +134,9 @@ Patterns:
 - De-emphasised text: `text-muted-foreground`; go lighter with an opacity
   modifier (`text-muted-foreground/70`) rather than a lighter grey.
 - Text on the brand colour is `text-primary-foreground`, not `text-white`.
-- `secondary` is a brand tint, not a grey: primary at 10% (light) or the
-  lighter #976af3 at 15% (dark) over whatever sits behind it, with `primary` text in light and a
-  lighter purple (#b89cf8) in dark. So a pressed toggle (CopyButton's copied
+- `secondary` uses the primary blue at 10% in light mode and the
+  lighter #79abff at 15% in dark mode. Its text uses `secondary-foreground`.
+  A pressed toggle (CopyButton's copied
   state, text-to-speech while speaking) shows on card, background and muted
   alike, and never reads as the neutral ghost hover. On a Button, use it as
   `variant={active ? 'secondary' : 'ghost-muted'}` with `aria-pressed={active}`;

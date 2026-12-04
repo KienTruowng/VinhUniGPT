@@ -5,8 +5,7 @@ import { useParams } from 'react-router-dom';
 import monitorsService, {
   type DecisionResult,
 } from '@/api/services/monitorsService';
-import DocsGPTMark from '@/assets/logo-b.svg';
-import DocsGPTMarkWhite from '@/assets/logo-w.svg';
+import VinhUniMark from '@/assets/vinhuni-mark.svg?react';
 import { Head } from '@/components/Head';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -16,7 +15,6 @@ import { FormField } from '@/components/ui/form-field';
 import { LoadingState } from '@/components/ui/loading-state';
 import { SectionHeader } from '@/components/ui/section-header';
 import { Textarea } from '@/components/ui/textarea';
-import { useDarkTheme } from '@/hooks';
 import { formatDeadline } from '@/utils/dateTimeUtils';
 
 import type { ApprovalView } from './types';
@@ -44,7 +42,6 @@ const variantFor = (option: string, index: number) => {
 export default function ApprovalPage() {
   const { t } = useTranslation();
   const { token = '' } = useParams<{ token: string }>();
-  const [isDarkTheme] = useDarkTheme();
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [comment, setComment] = useState('');
   const [pending, setPending] = useState<string | null>(null);
@@ -82,10 +79,10 @@ export default function ApprovalPage() {
     <main className="bg-background flex min-h-dvh flex-col items-center px-4 py-10">
       {noIndex}
       <div className="flex w-full max-w-xl flex-col gap-6">
-        <img
-          src={isDarkTheme ? DocsGPTMarkWhite : DocsGPTMark}
-          alt={t('approval.logoAlt')}
-          className="h-10 w-auto self-start"
+        <VinhUniMark
+          role="img"
+          aria-label={t('brand.name')}
+          className="text-primary size-10 self-start"
         />
         {children}
       </div>

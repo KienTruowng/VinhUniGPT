@@ -2,8 +2,6 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import type { i18n as I18n } from 'i18next';
 
-// Old builds stored the string "undefined" as the language; detection must
-// skip it and fall through to the browser languages.
 let i18n: I18n;
 
 beforeAll(async () => {
@@ -16,12 +14,25 @@ beforeAll(async () => {
 });
 
 describe('i18n language detection', () => {
-  it('skips a stored "undefined" and reduces the browser region', () => {
-    expect(i18n.language).toBe('ru');
-    expect(localStorage.getItem('docsgpt-locale')).toBe('ru');
+  it('uses Vietnamese when the stored preference is invalid', () => {
+    expect(i18n.resolvedLanguage).toBe('vi');
+    expect(document.documentElement.lang).toBe('vi');
+    expect(i18n.t('newChat')).toBe('Cuộc trò chuyện mới');
   });
 
-  it('picks Traditional Chinese for a zh-TW browser', async () => {
+  it('defaults to Vietnamese even when the browser prefers another language', async () => {
+    localStorage.removeItem('docsgpt-locale');
+    await i18n.changeLanguage();
+    expect(i18n.resolvedLanguage).toBe('vi');
+  });
+
+  it('preserves a saved language preference', async () => {
+    localStorage.setItem('docsgpt-locale', 'fr');
+    await i18n.changeLanguage();
+    expect(i18n.resolvedLanguage).toBe('fr');
+  });
+
+  it('supports Traditional Chinese', async () => {
     await i18n.changeLanguage('zh-TW');
     expect(i18n.language).toBe('zh-TW');
   });
@@ -34,16 +45,12 @@ describe('i18n language detection', () => {
     expect(detector.detect()[0]).toBe('zh-TW');
   });
 
-  it('reads Hong Kong, Macau and Hant browsers as Traditional', () => {
-    localStorage.removeItem('docsgpt-locale');
+  it('reads stored Hong Kong, Macau and Hant variants as Traditional', () => {
     const detector = i18n.services.languageDetector as {
       detect: () => string[];
     };
-    for (const browser of ['zh-HK', 'zh-MO', 'zh-Hant', 'zh-Hant-TW']) {
-      Object.defineProperty(navigator, 'languages', {
-        value: [browser],
-        configurable: true,
-      });
+    for (const code of ['zh-HK', 'zh-MO', 'zh-Hant', 'zh-Hant-TW']) {
+      localStorage.setItem('docsgpt-locale', code);
       expect(detector.detect()[0]).toBe('zh-TW');
     }
   });

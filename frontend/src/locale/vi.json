@@ -1,0 +1,676 @@
+{
+  "actionButtons": {
+    "openNewChat": "Mở cuộc trò chuyện mới",
+    "share": "Chia sẻ"
+  },
+  "activity": {
+    "calendar": {
+      "label": "Lịch"
+    },
+    "history": {
+      "label": "Lịch sử"
+    },
+    "label": "Hoạt động",
+    "now": {
+      "label": "Đang diễn ra"
+    },
+    "schedules": {
+      "label": "Lịch tự động"
+    }
+  },
+  "agents": {
+    "form": {
+      "modelsPopup": {
+        "noOptionsMessage": "Không có mô hình khả dụng",
+        "searchPlaceholder": "Tìm mô hình…",
+        "title": "Chọn mô hình"
+      },
+      "sourcePopup": {
+        "searchPlaceholder": "Tìm nguồn tài liệu…"
+      }
+    }
+  },
+  "auth": {
+    "account": "Tài khoản",
+    "accountDisabled": "Tài khoản của bạn đã bị vô hiệu hóa. Hãy liên hệ quản trị viên.",
+    "notAuthorized": "Tài khoản của bạn chưa có quyền truy cập không gian này. Hãy dùng tài khoản khác hoặc liên hệ quản trị viên.",
+    "signInToContinue": "Đăng nhập để tiếp tục sử dụng VinhUniGPT.",
+    "signInWith": "Đăng nhập qua {{provider}}",
+    "signInWithSSO": "Đăng nhập một lần (SSO)",
+    "signOut": "Đăng xuất"
+  },
+  "brand": {
+    "attribution": {
+      "description": "VinhUniGPT được phát triển trên nền tảng DocsGPT, dự án mã nguồn mở của Arc53.",
+      "license": "Giấy phép MIT",
+      "source": "Mã nguồn DocsGPT",
+      "title": "Về VinhUniGPT"
+    },
+    "home": {
+      "assessment": "Đánh giá học tập",
+      "assessmentQuestion": "Quy chế đào tạo đại học của Trường Đại học Vinh quy định thế nào về đánh giá kết quả học tập?",
+      "description": "Tra cứu quy chế, quy định của Trường và đặt câu hỏi về tài liệu bạn có quyền truy cập.",
+      "training": "Quy chế đào tạo",
+      "trainingQuestion": "Quy chế đào tạo của Trường Đại học Vinh quy định thế nào về đăng ký học phần?"
+    },
+    "name": "VinhUniGPT",
+    "university": "Trường Đại học Vinh"
+  },
+  "cancel": "Hủy",
+  "chat": "Trò chuyện",
+  "chats": "Lịch sử trò chuyện",
+  "close": "Đóng",
+  "common": {
+    "actionFailed": "Đã xảy ra lỗi. Vui lòng thử lại.",
+    "cantUndo": "Không thể hoàn tác thao tác này.",
+    "close": "Đóng",
+    "savedSecretHint": "Đã lưu. Để trống nếu muốn giữ giá trị hiện tại.",
+    "viewOnlyNotice": "Bạn có quyền xem mục này."
+  },
+  "components": {
+    "fileUpload": {
+      "clickToUpload": "Nhấp để tải lên hoặc kéo thả tệp",
+      "dropFiles": "Thả tệp vào đây",
+      "fileSizeError": "Tệp vượt giới hạn {{size}} MB",
+      "fileTypes": "PNG, JPG, JPEG tối đa",
+      "preview": "Xem trước ảnh",
+      "remove": "Gỡ tệp",
+      "sizeLimitUnit": "MB"
+    },
+    "multiSelect": {
+      "more_other": "Thêm {{count}} mục",
+      "selectedGroup": "Đã chọn"
+    },
+    "profile": {
+      "avatarAlt": "Ảnh đại diện người dùng"
+    }
+  },
+  "convTile": {
+    "delete": "Xóa",
+    "deleteConsequence": "Toàn bộ tin nhắn trong cuộc trò chuyện sẽ bị xóa vĩnh viễn.",
+    "deleteWarning": "Xóa cuộc trò chuyện “{{name}}”?",
+    "deleteWarningUnnamed": "Xóa cuộc trò chuyện này?",
+    "menu": "Thao tác với cuộc trò chuyện",
+    "rename": "Đổi tên",
+    "save": "Lưu",
+    "share": "Chia sẻ"
+  },
+  "conversation": {
+    "answer": "Câu trả lời",
+    "attachments": {
+      "addToKnowledge": "Thêm vào kho tài liệu",
+      "attach": "Đính kèm",
+      "attached": "Tệp đính kèm",
+      "attachment": "Tệp đính kèm",
+      "cancelQueuedSend": "Hủy",
+      "failed": "Thất bại",
+      "knowledgeAdded": "Đang thêm các tệp vào kho tài liệu. Hãy hỏi lại khi xử lý xong.",
+      "knowledgeFailed": "Không thêm được các tệp vào kho tài liệu. Vui lòng thử lại.",
+      "knowledgeHint": "Các tệp vượt quá dung lượng mô hình có thể đọc cùng lúc. Trợ lý sẽ đọc phần còn lại khi cần.",
+      "knowledgeHintNoTools": "Các tệp vượt quá dung lượng mô hình có thể đọc cùng lúc. Một phần nội dung sẽ bị bỏ qua.",
+      "knowledgeName_other": "{{name}} và {{count}} tệp khác",
+      "ocrSkippedBudget": "Đã bỏ qua OCR cho {{name}} vì hết hạn mức. Các trang scan chưa có văn bản để tra cứu.",
+      "ocrSkippedNoPayer": "Đã bỏ qua OCR cho {{name}} vì chưa có tài khoản chịu phí. Các trang scan chưa có văn bản để tra cứu.",
+      "processing": "Đang xử lý",
+      "queued": "Đang chờ tải lên",
+      "remove": "Gỡ tệp đính kèm",
+      "tooLarge": "Tệp vượt quá giới hạn {{size}} MB",
+      "unreadableByModel": "{{model}} không đọc được {{name}}. Hãy chọn mô hình hỗ trợ ảnh hoặc PDF.",
+      "unsupportedType": "Định dạng tệp chưa được hỗ trợ ({{extension}})",
+      "uploadFailed": "Tải tệp thất bại. Hãy kiểm tra tệp hoặc kết nối rồi thử lại.",
+      "uploading": "Đang tải lên",
+      "waitingToSend_other": "Sẽ gửi sau khi xử lý xong {{count}} tệp…"
+    },
+    "copied": "Đã sao chép",
+    "copy": "Sao chép",
+    "edit": {
+      "cancel": "Hủy",
+      "label": "Chỉnh sửa",
+      "placeholder": "Nhập câu hỏi đã chỉnh sửa…",
+      "update": "Cập nhật"
+    },
+    "errors": {
+      "clientDisconnect": "Phản hồi bị gián đoạn trước khi có nội dung. Vui lòng thử lại.",
+      "contextLength": "Tin nhắn và tệp đính kèm vượt quá dung lượng mô hình có thể xử lý. Hãy gửi ít tệp hơn hoặc chọn tệp nhỏ hơn.",
+      "contextLengthKnowledge": "Tin nhắn và tệp đính kèm vượt quá dung lượng mô hình có thể xử lý. Hãy giảm dung lượng hoặc thêm tệp vào nguồn tài liệu để trợ lý tra cứu.",
+      "contextLengthSized": "Tin nhắn và tệp đính kèm cần khoảng {{needed, number}} token. Mô hình có thể nhận tối đa {{available, number}} token. Hãy giảm số lượng hoặc dung lượng tệp.",
+      "contextLengthSizedKnowledge": "Tin nhắn và tệp đính kèm cần khoảng {{needed, number}} token. Mô hình có thể nhận tối đa {{available, number}} token. Hãy giảm dung lượng hoặc thêm tệp vào nguồn tài liệu để trợ lý tra cứu.",
+      "noAnswer": "Mô hình đã dừng trước khi tạo được câu trả lời. Hãy thử lại hoặc chọn mô hình khác.",
+      "requestCheckFailed": "Chưa kiểm tra được trạng thái yêu cầu phản hồi. Vui lòng thử lại.",
+      "requestOpen": "Cuộc trò chuyện đang chờ phản hồi của một người. Bạn có thể chỉnh sửa tin nhắn trước đó sau khi yêu cầu được trả lời hoặc hủy.",
+      "serverError": "Hệ thống gặp lỗi. Vui lòng thử lại sau.",
+      "stopped": "Bạn đã dừng trước khi mô hình tạo câu trả lời. Hãy thử lại để nhận phản hồi.",
+      "timeLimit": "Đã hết thời gian xử lý. Hệ thống đã lưu phần phản hồi hiện có."
+    },
+    "exportMarkdown": "Xuất Markdown",
+    "failedTitle": "Không tạo được câu trả lời",
+    "feedback": {
+      "dislike": "Đánh giá chưa hữu ích",
+      "like": "Đánh giá hữu ích",
+      "removeDislike": "Bỏ đánh giá chưa hữu ích",
+      "removeLike": "Bỏ đánh giá hữu ích"
+    },
+    "loadingAudio": "Đang tải âm thanh",
+    "openFile": "Mở tệp",
+    "opensInNewTab": "Mở trong thẻ mới",
+    "question": {
+      "collapse": "Thu gọn câu hỏi",
+      "expand": "Mở rộng câu hỏi"
+    },
+    "reasoning": "Suy luận",
+    "retry": "Thử lại",
+    "selectModel": "Chọn mô hình",
+    "send": "Gửi",
+    "sources": {
+      "forAnswer_other": "{{count}} nguồn cho câu trả lời này",
+      "fromConnector": "Từ {{name}}",
+      "fromConnectorTitle": "{{title}} · Nguồn {{name}}",
+      "groupOwn": "Của bạn",
+      "groupTeam": "Được chia sẻ với nhóm",
+      "knowledge": "Nguồn tài liệu",
+      "link": "Liên kết nguồn",
+      "open": "Mở nguồn {{num}}",
+      "reader": {
+        "added": "Đã thêm",
+        "back": "Tất cả nguồn",
+        "excerptOnly": "Hiện chỉ có trích đoạn đã lưu cùng câu trả lời.",
+        "file": "Tệp",
+        "forbidden": "Nguồn đã bị xóa hoặc quyền truy cập đã thay đổi. Hệ thống hiển thị trích đoạn đã lưu cùng câu trả lời.",
+        "knowledge": "Nguồn tài liệu",
+        "length": "Độ dài",
+        "link": "Liên kết",
+        "loadFailed": "Không tải được đoạn trích.",
+        "missing": "Đoạn trích có thể đã được sửa hoặc lập chỉ mục lại. Hệ thống hiển thị đoạn đã lưu cùng câu trả lời.",
+        "openInKnowledge": "Mở trong kho tài liệu",
+        "openLink": "Mở liên kết",
+        "page": "Trang",
+        "tokens": "{{tokens}} token",
+        "withheld": "Trợ lý chưa đọc đoạn trích này vì hệ thống phát hiện dấu hiệu chèn chỉ dẫn vào tài liệu."
+      },
+      "relevance": {
+        "possible": "Có thể liên quan",
+        "strong": "Liên quan cao",
+        "tooltip": "Mức liên quan {{percent}}%",
+        "weak": "Ít liên quan"
+      },
+      "selectedCount": "Đã chọn {{count}} nguồn",
+      "title": "Nguồn trích dẫn",
+      "triggerLabel_other": "Nguồn tài liệu, đã chọn {{formatted}}",
+      "view_more_other": "Xem thêm {{count}} nguồn",
+      "withheld": "Đã loại khỏi câu trả lời",
+      "withheldNote": "Hệ thống loại nguồn này khỏi câu trả lời vì có dấu hiệu chèn chỉ dẫn vào tài liệu."
+    },
+    "speak": "Đọc câu trả lời",
+    "stepGroup": {
+      "failed": "{{count}} thao tác thất bại",
+      "title": "Công cụ"
+    },
+    "stopSpeaking": "Dừng đọc",
+    "stoppedTitle": "Đã dừng",
+    "streamingStatus": {
+      "attachmentsImage": "Đang xem ảnh {{ref}}…",
+      "attachmentsList": "Đang liệt kê tệp…",
+      "attachmentsRead": "Đang đọc {{ref}}…",
+      "attachmentsReadGeneric": "Đang đọc tệp…",
+      "attachmentsReadPage": "Đang đọc {{ref}} (trang {{pages}})…",
+      "attachmentsReadPages": "Đang đọc {{ref}} (các trang {{pages}})…",
+      "attachmentsReadRows": "Đang đọc {{ref}} (hàng {{rows}})…",
+      "attachmentsSearch": "Đang tìm “{{query}}” trong tệp…",
+      "attachmentsSearchGeneric": "Đang tìm trong tệp…",
+      "generating": "Đang soạn câu trả lời…",
+      "readingPage": "Đang đọc {{target}}…",
+      "searchingKnowledge": "Đang tra cứu tài liệu…",
+      "searchingWeb": "Đang tìm “{{query}}” trên web…",
+      "searchingWebGeneric": "Đang tìm trên web…",
+      "thinking": "Đang suy luận…",
+      "usingTool": "Đang dùng {{tool}}…"
+    },
+    "toolChip": {
+      "attachmentsRead": "Đọc {{ref}}",
+      "attachmentsReadGeneric": "Đọc tệp",
+      "searchingKnowledge": "Tra cứu tài liệu"
+    }
+  },
+  "documentation": "Tài liệu hướng dẫn DocsGPT",
+  "emailUs": "Liên hệ hỗ trợ DocsGPT",
+  "errorBoundary": {
+    "message": "Đã xảy ra lỗi khi hiển thị nội dung này.",
+    "tryAgain": "Thử lại"
+  },
+  "folders": {
+    "and": "{{first}} và {{second}}",
+    "create": "Tạo",
+    "current": "Hiện tại",
+    "delete": "Xóa",
+    "deleteConfirm": "Xóa thư mục “{{name}}”?",
+    "deleteEmpty": "Thư mục đang trống. Thao tác chỉ xóa thư mục này.",
+    "deleteFolder": "Xóa thư mục",
+    "deleteMoves_other": "{{what}} bên trong sẽ được chuyển đến {{parent}} và vẫn sử dụng được.",
+    "depthLimit": "Có thể lồng tối đa 3 cấp thư mục",
+    "emptyTitle": "Thư mục trống",
+    "inParent": "Trong {{name}}",
+    "menuLabel": "Thao tác với {{name}}",
+    "move": "Di chuyển",
+    "moveTitle": "Di chuyển “{{name}}”",
+    "moveToFolder": "Chuyển đến thư mục",
+    "name": "Tên thư mục",
+    "newFolder": "Thư mục mới",
+    "noFolder": "Không có thư mục",
+    "noMatches": "Không tìm thấy thư mục phù hợp",
+    "noSubfolders": "Không có thư mục con",
+    "openFolder": "Mở {{name}}",
+    "rename": "Đổi tên",
+    "renameTitle": "Đổi tên thư mục",
+    "root": {
+      "source": "Kho tài liệu"
+    },
+    "searchFolders": "Tìm thư mục…",
+    "searchIn": "Tìm trong {{name}}…",
+    "tooDeep": "Vượt quá số cấp thư mục"
+  },
+  "help": "Trợ giúp",
+  "hero": {
+    "suggestions": {
+      "addKnowledge": "Thêm tài liệu để trợ lý có thể tra cứu",
+      "compare": "So sánh {{first}} với {{second}}",
+      "connect": "Kết nối {{names}}",
+      "continue": "Tiếp tục “{{name}}”",
+      "createAgent": "Tạo trợ lý cho một công việc cụ thể",
+      "label": "Gợi ý",
+      "more": "các dịch vụ khác",
+      "service": {
+        "business": "Tuần này có gì mới trong {{name}}?",
+        "database": "Có những dữ liệu nào trong {{name}}?",
+        "dev": "Tuần này có gì thay đổi trong {{name}}?",
+        "files": "Tìm các tệp mới nhất của tôi trong {{name}}",
+        "knowledge": "Tuần này có gì thay đổi trong {{name}}?",
+        "messaging": "Tóm tắt tin nhắn tuần này trong {{name}}",
+        "other": "Bạn tìm được những gì trong {{name}}?",
+        "projects": "Tuần này đang thực hiện những công việc nào trong {{name}}?"
+      },
+      "summarize": "Tóm tắt {{name}}"
+    }
+  },
+  "inputPlaceholder": "Nhập câu hỏi về quy chế, quy định…",
+  "language": "Ngôn ngữ",
+  "loading": "Đang tải…",
+  "manageAgents": "Quản lý trợ lý",
+  "modals": {
+    "deleteConv": {
+      "delete": "Xóa"
+    },
+    "jwt": {
+      "label": "Mã truy cập JWT",
+      "save": "Đăng nhập",
+      "title": "Đăng nhập bằng mã truy cập"
+    },
+    "searchConversations": {
+      "noResults": "Không tìm thấy cuộc trò chuyện",
+      "searchPlaceholder": "Tìm cuộc trò chuyện…"
+    },
+    "shareConv": {
+      "create": "Tạo",
+      "label": "Tạo trang chia sẻ công khai",
+      "note": "Tài liệu nguồn, thông tin cá nhân và các tin nhắn tiếp theo vẫn được giữ riêng tư.",
+      "option": "Cho phép người xem đặt câu hỏi tiếp"
+    },
+    "uploadDoc": {
+      "choose": "Chọn tệp",
+      "drag": {
+        "description": "Thả để tải lên tệp đính kèm",
+        "title": "Thả tệp đính kèm vào đây"
+      },
+      "dropzoneHint": "PDF, Word, Excel, PowerPoint, Markdown, HTML, ảnh, âm thanh, EPUB, JSON hoặc ZIP. Tối đa 25 MB mỗi tệp.",
+      "dropzoneText": "Nhấp để tải lên hoặc kéo thả tệp hay thư mục vào đây",
+      "file": "Tải lên từ thiết bị",
+      "filesRejected": "Tệp quá 25 MB hoặc có định dạng chưa được hỗ trợ: {{files}}",
+      "fromService": "Từ dịch vụ kết nối",
+      "ingestors": {
+        "github": {
+          "heading": "Thêm nội dung từ GitHub"
+        },
+        "local_file": {
+          "heading": "Tải tài liệu lên",
+          "label": "Tải lên tệp"
+        },
+        "website": {
+          "heading": "Thêm trang web",
+          "label": "Trang web"
+        },
+        "wiki": {
+          "heading": "Tạo wiki để cập nhật nội dung",
+          "label": "Wiki mới"
+        }
+      },
+      "label": "Thêm nguồn tài liệu",
+      "name": "Tên",
+      "progress": {
+        "clear": "Xóa thông báo",
+        "collapseDetails": "Thu gọn chi tiết tải lên",
+        "completed": "Tải lên hoàn tất",
+        "dismiss": "Đóng thông báo tải lên",
+        "embedding": "Đang tạo embedding…",
+        "expandDetails": "Mở rộng chi tiết tải lên",
+        "failed": "Tải lên thất bại",
+        "ingestionFailed": "Xử lý tài liệu thất bại.",
+        "nothingFits": "Không lập chỉ mục được tệp nào. Mỗi tệp vượt giới hạn {{limit}} token của một nguồn. Tệp đầu tiên là “{{file}}”. Hãy chia nhỏ tệp hoặc chọn tệp khác.",
+        "nothingFitsOcr": "Không lập chỉ mục được tệp nào. Một số tệp đang chờ OCR, các tệp còn lại vượt giới hạn {{limit}} token. Hãy chia nhỏ các tệp vượt giới hạn hoặc chọn tệp khác.",
+        "parsing": "Đang đọc nội dung tệp…",
+        "partialDownload_other": "Không đọc được {{count}} mục. Hãy đồng bộ lại nguồn để thử lại các mục này.",
+        "preparing": "Đang chuẩn bị tải lên",
+        "tooBigEstimated": "Đã chọn {{files}} tệp có dung lượng {{size}}, ước tính {{tokens}} token. Mỗi nguồn chứa tối đa {{limit}} token. Hãy chọn thư mục nhỏ hơn hoặc chia tệp theo nhiều nguồn.",
+        "tooManyFiles": "Nguồn vượt giới hạn {{limit}} tệp. Hãy chọn ít tệp hơn hoặc chia thành nhiều nguồn.",
+        "tooManyTokens": "Nguồn vượt giới hạn {{limit}} token. Hãy chia thành nhiều nguồn nhỏ hơn.",
+        "training": "Đang tải lên và xử lý tài liệu",
+        "upload": "Đang tải lên",
+        "uploadProgress": "Đã tải lên {{progress}}%",
+        "wait": "Quá trình này có thể mất vài phút"
+      },
+      "removeFile": "Gỡ {{name}}",
+      "repoUrl": "Địa chỉ kho mã nguồn",
+      "select": "Chọn cách thêm tài liệu vào VinhUniGPT",
+      "selectFolder": "Hoặc chọn cả thư mục",
+      "selectSource": "Thêm nguồn tài liệu",
+      "selectedFiles": "Các tệp đã chọn",
+      "train": "Thêm vào kho tài liệu"
+    }
+  },
+  "monitors": {
+    "label": "Giám sát"
+  },
+  "navigation": {
+    "agents": "Trợ lý",
+    "backToAgents": "Về danh sách trợ lý",
+    "backToApp": "Về trang trò chuyện",
+    "closeSidebar": "Đóng thanh điều hướng",
+    "editAgent": "Chỉnh sửa trợ lý",
+    "openSidebar": "Mở thanh điều hướng",
+    "sections": {
+      "groups": {
+        "administration": "Quản trị",
+        "automations": "Tự động hóa",
+        "monitoring": "Theo dõi",
+        "personal": "Cá nhân",
+        "workspace": "Không gian làm việc"
+      }
+    }
+  },
+  "newChat": "Cuộc trò chuyện mới",
+  "none": "Không có",
+  "pageNotFound": {
+    "goHome": "Về trang chủ",
+    "message": "Trang bạn tìm hiện không tồn tại.",
+    "title": "Không tìm thấy trang"
+  },
+  "pagination": {
+    "goToPage": "Trang {{page}}",
+    "label": "Phân trang",
+    "loadingMore": "Đang tải thêm…",
+    "loadingOlder": "Đang tải mục cũ hơn…",
+    "nextPage": "Trang sau",
+    "noOlder": "Đã hết mục cũ hơn",
+    "olderFailed": "Không tải được các mục cũ hơn.",
+    "pageOf": "Trang {{currentPage}} / {{totalPages}}",
+    "perPage": "Mục mỗi trang",
+    "previousPage": "Trang trước",
+    "range": "{{from}}–{{to}} / {{total}}"
+  },
+  "retry": "Thử lại",
+  "settings": {
+    "accessTokens": {
+      "label": "Mã truy cập"
+    },
+    "analytics": {
+      "label": "Thống kê sử dụng"
+    },
+    "connectors": {
+      "label": "Kết nối dịch vụ"
+    },
+    "customModels": {
+      "label": "Mô hình tùy chỉnh",
+      "modelsGroup": {
+        "builtin": "Mô hình có sẵn",
+        "user": "Mô hình cá nhân"
+      },
+      "team": {
+        "pickerGroup": "Mô hình của nhóm"
+      }
+    },
+    "general": {
+      "dark": "Tối",
+      "deleteAllInWorkspace": "Xóa vĩnh viễn mọi cuộc trò chuyện bạn đã bắt đầu trong {{name}}.",
+      "deleteAllLabel": "Xóa tất cả cuộc trò chuyện",
+      "label": "Cài đặt chung",
+      "language": "Ngôn ngữ",
+      "languageDescription": "Ngôn ngữ hiển thị của giao diện.",
+      "light": "Sáng",
+      "sections": {
+        "appearance": "Giao diện",
+        "dangerZone": "Thao tác không thể hoàn tác",
+        "models": "Mô hình"
+      },
+      "subtitle": "Tùy chỉnh giao diện, ngôn ngữ và mô hình xử lý tác vụ của VinhUniGPT.",
+      "taskModel": "Mô hình xử lý tác vụ",
+      "taskModelDescription": "Soạn biểu mẫu, xây dựng đồ thị tri thức và chạy tác vụ giám sát. Cuộc trò chuyện dùng mô hình của trợ lý.",
+      "taskModelFailed": "{{model}} không chạy được tác vụ gần nhất vì nhà cung cấp từ chối khóa API. Hãy chọn mô hình khác hoặc nhờ quản trị viên kiểm tra khóa.",
+      "taskModelFailedItem": "· khóa bị từ chối",
+      "taskModelLoadError": "Không tải được mô hình xử lý tác vụ.",
+      "taskModelSaveFailed": "Không lưu được mô hình xử lý tác vụ. Vui lòng thử lại.",
+      "taskModelUnavailable": "Mô hình bạn chọn đang ngừng hoạt động. Hệ thống sẽ dùng mô hình mặc định và tự khôi phục lựa chọn khi mô hình hoạt động trở lại.",
+      "taskModelUnavailableValue": "Mô hình không khả dụng",
+      "theme": "Chế độ hiển thị",
+      "themeDescription": "Chọn giao diện sáng hoặc tối."
+    },
+    "insights": {
+      "label": "Phân tích"
+    },
+    "label": "Cài đặt",
+    "logs": {
+      "label": "Nhật ký"
+    },
+    "prompts": {
+      "label": "Chỉ dẫn cho mô hình"
+    },
+    "sources": {
+      "actions": "Thao tác",
+      "addChunk": "Thêm đoạn trích",
+      "addFile": "Thêm tệp",
+      "addNew": "Thêm mới",
+      "addSource": "Thêm nguồn tài liệu",
+      "allKnowledge": "Tất cả tài liệu",
+      "chunkCount_other": "{{formatted}} đoạn trích",
+      "chunkCrumb": "Đoạn {{n}}",
+      "chunkCrumbUnplaced": "Đoạn trích đã sửa",
+      "chunkErrors": {
+        "add": "Không thêm được đoạn trích.",
+        "busy": "Nguồn đang được xử lý. Hãy thử lại sau.",
+        "delete": "Không xóa được đoạn trích.",
+        "load": "Không tải được đoạn trích.",
+        "save": "Không lưu được đoạn trích."
+      },
+      "chunkPosition": "Đoạn {{n}} / {{total}} · {{tokens}} token",
+      "chunkPositionUnplaced": "Đoạn trích đã sửa · {{tokens}} token",
+      "chunkRange_other": "{{from}}–{{to}} / {{formatted}} đoạn trích",
+      "chunkTileMeta": "Đoạn {{n}} · {{tokens}} token",
+      "chunkTitleHint": "Tên dùng để dẫn chiếu đoạn này trong câu trả lời.",
+      "chunks": "Các đoạn trích",
+      "configModal": {
+        "chunkingChangeHint": "Sau khi lưu, hãy lập chỉ mục lại nguồn để áp dụng cách chia đoạn mới.",
+        "errors": {
+          "forbidden": "Bạn chưa có quyền chỉnh sửa cấu hình nguồn này.",
+          "saveFailed": "Không lưu được cấu hình. Vui lòng thử lại."
+        },
+        "prescreenInvalidHint": "Hãy kiểm tra cấu hình sàng lọc: số đoạn lấy về phải đủ cho số đoạn giữ lại.",
+        "reingestForOcr": "Đã lưu thay đổi. Lập chỉ mục lại để đọc các trang scan và ảnh đã bỏ qua?",
+        "reingestLater": "Để sau",
+        "reingestRequired": "Đã lưu thay đổi. Lập chỉ mục lại để áp dụng cách chia đoạn mới?",
+        "save": "Lưu",
+        "subtitle": "Cấu hình cách chia đoạn và tra cứu nguồn “{{name}}”.",
+        "subtitleGeneric": "Cấu hình cách chia đoạn và tra cứu nguồn này.",
+        "syncAfterSave": "Hãy lưu thay đổi trước khi đồng bộ.",
+        "title": "Cài đặt nguồn tài liệu"
+      },
+      "copyText": "Sao chép văn bản",
+      "date": "Ngày lập chỉ mục",
+      "delete": "Xóa",
+      "deleteConsequence": "Tệp và các đoạn trích trong nguồn này sẽ bị xóa vĩnh viễn.",
+      "deleteDirectoryConsequence": "Toàn bộ nội dung trong thư mục sẽ bị xóa vĩnh viễn.",
+      "deleteFileConsequence": "Tệp và các đoạn trích của tệp sẽ bị xóa vĩnh viễn.",
+      "deleteItemFailed": "Không xóa được “{{name}}”.",
+      "deleteSource": "Xóa nguồn",
+      "deleteUsedBy_other": "{{formatted}} trợ lý sẽ mất quyền sử dụng nguồn này. Tệp và các đoạn trích trong nguồn sẽ bị xóa vĩnh viễn.",
+      "deleteWarning": "Xóa “{{name}}”?",
+      "deleting": "Đang xóa…",
+      "deletingTitle": "Đang xóa…",
+      "editChunk": "Sửa đoạn trích",
+      "editChunkDescription": "{{file}} · Đoạn {{n}} · {{tokens}} token",
+      "editChunkDescriptionUnplaced": "{{file}} · Đoạn đã sửa · {{tokens}} token",
+      "editConfig": "Cài đặt",
+      "emptyHint": "Bạn có thể tải tệp lên, thêm trang web hoặc đồng bộ nội dung từ dịch vụ đã kết nối.",
+      "errors": {
+        "delete": "Không xóa được nguồn tài liệu.",
+        "forbidden": "Bạn chưa có quyền thực hiện thao tác này trên nguồn tài liệu.",
+        "reingest": "Không bắt đầu được quá trình lập chỉ mục lại.",
+        "sync": "Không đồng bộ được nguồn tài liệu.",
+        "syncFrequency": "Không đổi được tần suất đồng bộ."
+      },
+      "fileName": "Tên tệp",
+      "files": "Tệp",
+      "filesByline_other": "{{files}} tệp · {{tokens}} token",
+      "filesFailed_other": "Không lập chỉ mục được phiên bản mới nhất của {{count}} tệp. Kết quả tra cứu có thể vẫn chứa nội dung từ phiên bản trước.",
+      "filesLoadError": "Không tải được danh sách tệp.",
+      "filterFiles": "Lọc tệp",
+      "folders": {
+        "emptyHint": "Thêm tài liệu hoặc dùng menu ⋯ để chuyển nguồn vào thư mục này.",
+        "noMatchIn": "Không có kết quả cho “{{query}}” trong {{name}}.",
+        "searchAll": "Tìm trong toàn bộ kho tài liệu"
+      },
+      "goToSources": "Mở kho tài liệu",
+      "ingestFailed": "Lập chỉ mục thất bại",
+      "ingestProcessing": "Đang lập chỉ mục…",
+      "item": {
+        "tokens": "{{tokens}} token"
+      },
+      "kindFilterLabel": "Lọc theo loại nguồn",
+      "kinds": {
+        "all": "Tất cả",
+        "files": "Tệp",
+        "synced": "Nguồn đồng bộ",
+        "websites": "Trang web",
+        "wikis": "Wiki"
+      },
+      "label": "Kho tài liệu",
+      "loadError": "Không tải được kho tài liệu.",
+      "menuAlt": "Menu",
+      "name": "Tên nguồn",
+      "needsAttention": "Cần kiểm tra",
+      "nextChunk": "Đoạn tiếp theo",
+      "noChunks": "Không tìm thấy đoạn trích",
+      "noData": "Chưa có tài liệu",
+      "noKnowledgeFound": "Không tìm thấy tài liệu",
+      "noResults": "Không tìm thấy kết quả",
+      "ocrUsage_other": "OCR từ {{date}} · {{pages}} trang · {{cost}}",
+      "pageRange_other": "{{from}}–{{to}} / {{formatted}} nguồn",
+      "paused": "Đã tạm dừng đồng bộ. Hãy kết nối lại {{name}} để tiếp tục.",
+      "previousChunk": "Đoạn trước",
+      "queued": "Đang chờ: {{count}}",
+      "reingest": "Lập chỉ mục lại",
+      "retryFailedFiles": "Thử lại ngay",
+      "searchChunks": "Tìm đoạn trích",
+      "searchPlaceholder": "Tìm tên tài liệu hoặc nguồn…",
+      "sections": {
+        "folders": "Thư mục",
+        "sources": "Nguồn tài liệu"
+      },
+      "shareWithTeam": "Chia sẻ",
+      "size": "Dung lượng",
+      "status": {
+        "ocrSkippedBudgetHint": "Các tệp còn lại đã được lập chỉ mục. Hệ thống sẽ đọc các tệp này khi có lại hạn mức.",
+        "ocrSkippedBudget_other": "Đã bỏ qua OCR cho {{files}} tệp vì hết hạn mức.",
+        "ocrSkippedNoPayerHint": "Các tệp còn lại đã được lập chỉ mục. Hệ thống sẽ đọc các tệp này sau khi có tài khoản chịu phí OCR.",
+        "ocrSkippedNoPayer_other": "Đã bỏ qua OCR cho {{files}} tệp vì chưa có tài khoản chịu phí.",
+        "ocrSkippedOffHint": "Bật chế độ đọc trang scan và ảnh trong cài đặt nguồn để xử lý các tệp này.",
+        "ocrSkippedOff_other": "OCR đang tắt. {{files}} tệp chứa trang scan chưa được đọc đầy đủ.",
+        "partial": "Đã lập chỉ mục {{indexed}} / {{total}} tệp. Giới hạn {{limit}} token.",
+        "partialHint": "Chia nhỏ thư mục, chọn thư mục con hoặc bỏ các bản trùng lặp để lập chỉ mục phần còn lại."
+      },
+      "subtitle": "Quản lý các tệp, trang web, wiki và nội dung đồng bộ mà VinhUniGPT có thể tra cứu và trích dẫn.",
+      "syncConfirmation": "Đồng bộ “{{sourceName}}”?",
+      "syncConsequence": "Đồng bộ từ dịch vụ lưu trữ có thể ghi đè các chỉnh sửa trên từng đoạn trích.",
+      "syncDone": "Hoàn tất",
+      "syncFrequency": {
+        "daily": "Hằng ngày",
+        "monthly": "Hằng tháng",
+        "never": "Tắt đồng bộ định kỳ",
+        "weekly": "Hằng tuần"
+      },
+      "syncNow": "Đồng bộ ngay",
+      "syncStarted": "Đang đồng bộ {{name}}…",
+      "syncing": "Đang đồng bộ…",
+      "title": "Quản lý các nguồn tài liệu bạn đã tải lên hoặc được cấp quyền truy cập.",
+      "tokenCount": "{{tokens}} token",
+      "tokenUsage": "Số token đã dùng",
+      "tokens": "Token",
+      "tokensUnit": "token",
+      "type": "Loại",
+      "uploadNew": "Tải lên tài liệu",
+      "uploading": "Đang tải lên…",
+      "uploadingFilesTitle": "Đang tải tệp lên…",
+      "viaConnection": "qua {{name}}",
+      "viaConnectionFiles_other": "qua {{name}} · {{files}} tệp",
+      "view": "Xem",
+      "viewConfig": "Xem cài đặt nguồn"
+    },
+    "teams": {
+      "label": "Nhóm"
+    },
+    "tools": {
+      "addTool": "Thêm công cụ",
+      "label": "Công cụ",
+      "manageTools": "Quản lý công cụ",
+      "noToolsFound": "Không tìm thấy công cụ",
+      "searchPlaceholder": "Tìm công cụ…",
+      "triggerLabel_other": "Công cụ, đã chọn {{formatted}}"
+    },
+    "usage": {
+      "agentsShort_other": "{{formatted}} trợ lý",
+      "agents_other": "{{formatted}} trợ lý đang sử dụng",
+      "filterLabel": "Lọc theo tình trạng sử dụng",
+      "filters": {
+        "all": "Tất cả",
+        "inUse": "Đang sử dụng",
+        "unused": "Chưa sử dụng"
+      },
+      "inChatsOff": "Đã tắt trong cuộc trò chuyện",
+      "inChatsOn": "Đã bật trong cuộc trò chuyện",
+      "others_other": "và {{formatted}} mục khác trong nhóm"
+    }
+  },
+  "sharedConv": {
+    "button": "Bắt đầu với VinhUniGPT",
+    "meta": "Hãy đối chiếu câu trả lời với văn bản gốc trước khi áp dụng.",
+    "metaDescription": "Cuộc trò chuyện được chia sẻ từ VinhUniGPT.",
+    "subtitle": "Được tạo bằng"
+  },
+  "tagline": "Hãy đối chiếu câu trả lời với văn bản gốc trước khi áp dụng.",
+  "teams": {
+    "switcher": {
+      "ariaLabel": "Đổi không gian làm việc",
+      "createTeam": "Tạo nhóm",
+      "manageTeams": "Quản lý nhóm"
+    }
+  },
+  "workspace": {
+    "switcher": {
+      "onlyYou": "Chỉ bạn truy cập",
+      "personal": "Cá nhân",
+      "teamMeta_other": "{{count}} người · {{role}}",
+      "teamRole": "Nhóm · {{role}}",
+      "teams": "Nhóm",
+      "waitingElsewhere": "Có việc đang chờ bạn ở không gian làm việc khác"
+    },
+    "team": {
+      "navEntry": "Nhóm"
+    }
+  }
+}

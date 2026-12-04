@@ -4,12 +4,10 @@ import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 
 import userService from '@/api/services/userService';
-import DocsGPTMark from '@/assets/logo-b.svg';
-import DocsGPTMarkWhite from '@/assets/logo-w.svg';
+import VinhUniMark from '@/assets/vinhuni-mark.svg?react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { LoadingState } from '@/components/ui/loading-state';
-import { useDarkTheme } from '@/hooks';
 import { selectToken } from '@/preferences/preferenceSlice';
 
 type Result =
@@ -100,7 +98,6 @@ function reportToOpener(result: Result): boolean {
 export default function ConnectorCallback() {
   const { t } = useTranslation();
   const token = useSelector(selectToken);
-  const [isDarkTheme] = useDarkTheme();
   const location = useLocation();
   // Read once: the URL is cleared below, and the code is single-use.
   const [params] = useState(() => new URLSearchParams(location.search));
@@ -127,10 +124,10 @@ export default function ConnectorCallback() {
   return (
     <main className="bg-background flex min-h-dvh flex-col items-center px-4 py-10">
       <div className="flex w-full max-w-md flex-col gap-6">
-        <img
-          src={isDarkTheme ? DocsGPTMarkWhite : DocsGPTMark}
-          alt="DocsGPT"
-          className="h-10 w-auto self-start"
+        <VinhUniMark
+          role="img"
+          aria-label={t('brand.name')}
+          className="text-primary size-10 self-start"
         />
         {result.state === 'connected' ? (
           <Alert variant="success">

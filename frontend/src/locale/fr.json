@@ -1470,7 +1470,7 @@
     "account": "Compte",
     "accountDisabled": "Votre compte a été désactivé. Contactez votre administrateur.",
     "notAuthorized": "Votre compte n’est pas autorisé à accéder à cet espace de travail. Connectez-vous avec un autre compte ou contactez votre administrateur.",
-    "signInToContinue": "Connectez-vous pour accéder à DocsGPT",
+    "signInToContinue": "Connectez-vous pour accéder à VinhUniGPT",
     "signInWith": "Se connecter avec {{provider}}",
     "signInWithSSO": "Se connecter avec SSO",
     "signOut": "Se déconnecter"
@@ -1554,6 +1554,23 @@
       "person_request_expired": "Demande expirée",
       "trigger": "Webhook reçu"
     }
+  },
+  "brand": {
+    "attribution": {
+      "description": "VinhUniGPT s’appuie sur DocsGPT, le projet open source d’Arc53.",
+      "license": "Licence MIT",
+      "source": "Code source de DocsGPT",
+      "title": "À propos de VinhUniGPT"
+    },
+    "home": {
+      "assessment": "Évaluation des études",
+      "assessmentQuestion": "Comment les résultats sont-ils évalués selon le règlement du premier cycle ?",
+      "description": "Consultez les règlements universitaires et posez des questions sur les documents auxquels vous avez accès.",
+      "training": "Règlement des études",
+      "trainingQuestion": "Que prévoit le règlement des études pour l’inscription aux cours ?"
+    },
+    "name": "VinhUniGPT",
+    "university": "Université de Vinh"
   },
   "cancel": "Annuler",
   "chat": "Conversation",
@@ -2914,7 +2931,7 @@
       },
       "removeFile": "Retirer {{name}}",
       "repoUrl": "URL du dépôt",
-      "select": "Choisissez comment importer votre document dans DocsGPT",
+      "select": "Choisissez comment importer votre document dans VinhUniGPT",
       "selectFolder": "Ou choisissez un dossier entier",
       "selectSource": "Ajouter des connaissances",
       "selectedFiles": "Fichiers sélectionnés",
@@ -4400,7 +4417,7 @@
         "dangerZone": "Zone de danger",
         "models": "Modèles"
       },
-      "subtitle": "Choisissez l’apparence de DocsGPT, sa langue et le modèle qui exécute ses propres tâches.",
+      "subtitle": "Choisissez l’apparence de VinhUniGPT, sa langue et le modèle qui exécute ses propres tâches.",
       "taskModel": "Modèle de tâches",
       "taskModelDescription": "Rédige des formulaires, construit des graphes de connaissances et vérifie les moniteurs. Les conversations utilisent le modèle de l’agent.",
       "taskModelFailed": "{{model}} n’a pas pu exécuter votre dernière tâche : son fournisseur a refusé la clé d’API. Choisissez un autre modèle, ou demandez à un administrateur de vérifier la clé.",
@@ -5054,7 +5071,7 @@
         "partial": "Partiel : {{indexed}} fichiers indexés sur {{total}}, limite {{limit}} jetons.",
         "partialHint": "Divisez le dossier en sources plus petites, choisissez un sous-dossier ou supprimez les doublons pour indexer le reste."
       },
-      "subtitle": "Contenu que DocsGPT peut rechercher et citer : imports, sites web, wikis et contenu synchronisé depuis vos connexions.",
+      "subtitle": "Contenu que VinhUniGPT peut rechercher et citer : imports, sites web, wikis et contenu synchronisé depuis vos connexions.",
       "syncConfirmation": "Synchroniser « {{sourceName}} » ?",
       "syncConsequence": "Son contenu est mis à jour depuis votre stockage cloud, ce qui peut écraser les modifications apportées à certains fragments.",
       "syncDone": "Terminé",
@@ -6048,9 +6065,9 @@
     }
   },
   "sharedConv": {
-    "button": "Commencer avec DocsGPT",
-    "meta": "DocsGPT utilise l’IA générative, veuillez vérifier les informations importantes à l’aide des sources.",
-    "metaDescription": "Conversations partagées avec DocsGPT",
+    "button": "Commencer avec VinhUniGPT",
+    "meta": "VinhUniGPT utilise l’IA générative, veuillez vérifier les informations importantes à l’aide des sources.",
+    "metaDescription": "Conversations partagées avec VinhUniGPT",
     "subtitle": "Créé avec"
   },
   "sidePanel": {
@@ -6060,7 +6077,7 @@
     "expand": "Agrandir"
   },
   "sourceDocs": "Source",
-  "tagline": "DocsGPT utilise l’IA générative, vérifiez les informations importantes à l’aide des sources.",
+  "tagline": "VinhUniGPT utilise l’IA générative, vérifiez les informations importantes à l’aide des sources.",
   "teamAccess": {
     "editor": "Éditeur",
     "viewer": "Lecteur"

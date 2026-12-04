@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   Activity as ActivityIcon,
+  BookOpen,
   LayoutGrid,
   PanelLeftClose,
   PanelLeftOpen,
@@ -28,13 +29,11 @@ import { canOpenAgentEditor } from './agents/agentAccess';
 import { Agent } from './agents/types';
 import conversationService from './api/services/conversationService';
 import userService from './api/services/userService';
-import Discord from './assets/discord.svg';
-import Github from './assets/git_nav.svg';
+import VinhUniMark from './assets/vinhuni-mark.svg?react';
 import { Avatar } from './components/ui/avatar';
 import { Button } from './components/ui/button';
 import { IconButton } from './components/ui/icon-button';
 import { LoadingState } from '@/components/ui/loading-state';
-import Twitter from './assets/TwitterX.svg';
 import Help from './components/Help';
 import {
   type ConversationAgentFields,
@@ -47,7 +46,7 @@ import {
 import ConversationTile from './conversation/ConversationTile';
 import { useMediaQuery } from './hooks';
 import useTokenAuth from './hooks/useTokenAuth';
-import { cn, focusRing, overlayScrim } from './lib/utils';
+import { cn, overlayScrim } from './lib/utils';
 import ConfirmationModal from './modals/ConfirmationModal';
 import JWTModal from './modals/JWTModal';
 import SearchConversationsModal from './modals/SearchConversationsModal';
@@ -439,6 +438,10 @@ export default function Navigation({ navOpen, setNavOpen }: NavigationProps) {
           ref={navRef}
           className="bg-sidebar border-border scrollbar-overlay fixed top-0 left-0 z-10 hidden h-full w-14 flex-col items-center gap-2 overflow-x-hidden overflow-y-auto border-r py-3 lg:flex"
         >
+          <VinhUniMark
+            className="text-primary my-1 size-8 shrink-0"
+            aria-hidden
+          />
           <IconButton
             label={t('navigation.openSidebar')}
             side="right"
@@ -521,24 +524,24 @@ export default function Navigation({ navOpen, setNavOpen }: NavigationProps) {
         </div>
       )}
       <div
+        inert={!navOpen}
+        aria-hidden={!navOpen}
         className={cn(
-          'bg-sidebar text-foreground fixed top-0 z-20 flex h-full w-72 flex-col border-r border-b-0 transition-[margin] duration-300 ease-in-out',
+          'bg-sidebar text-foreground border-border fixed top-0 z-20 flex h-full w-72 flex-col border-r transition-[margin] duration-300 ease-in-out',
           !navOpen && '-ml-96 md:-ml-72',
         )}
       >
-        <div
-          className={
-            'visible mt-2 flex h-12 w-full items-center justify-between gap-1 px-2'
-          }
-        >
-          <div className="min-w-0 flex-1">
-            <TeamSwitcher
-              onNavigate={() => {
-                if (isMobile) {
-                  setNavOpen(false);
-                }
-              }}
-            />
+        <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <VinhUniMark className="text-primary size-9 shrink-0" aria-hidden />
+            <div className="min-w-0">
+              <p className="truncate text-base leading-tight font-bold">
+                {t('brand.name')}
+              </p>
+              <p className="text-muted-foreground truncate text-xs">
+                {t('brand.university')}
+              </p>
+            </div>
           </div>
           <IconButton
             label={
@@ -561,35 +564,35 @@ export default function Navigation({ navOpen, setNavOpen }: NavigationProps) {
             )}
           </IconButton>
         </div>
+        <div className="border-border mx-4 border-b pb-2">
+          <TeamSwitcher onNavigate={closeNavOnMobile} />
+        </div>
         {/* The chat list and the section nav swap places here. Both stay
             mounted so the conversation list keeps its scroll position while
             the user is away in a section. */}
         <div className="relative flex min-h-0 flex-1 overflow-hidden">
           <SidebarLevel depth={0} current={sidebarDepth}>
-            <NavLink
-              to={'/c/new'}
-              onClick={() => {
-                if (isMobile) {
-                  setNavOpen(!navOpen);
-                }
-                resetConversation();
-              }}
-              className={({ isActive }) =>
-                cn(
-                  focusRing,
-                  'group border-border hover:border-border sticky mx-4 mt-4 flex cursor-pointer items-center gap-2.5 rounded-3xl border p-3 outline-none hover:bg-transparent',
-                  isActive && 'bg-transparent',
-                )
-              }
-            >
-              <SquarePen
-                className="text-muted-foreground group-hover:text-foreground size-5 shrink-0"
-                aria-hidden
-              />
-              <p className="text-muted-foreground group-hover:text-foreground text-sm">
+            <Button asChild shape="pill" className="mx-4 mt-4 flex">
+              <NavLink
+                to="/c/new"
+                onClick={() => {
+                  closeNavOnMobile();
+                  resetConversation();
+                }}
+              >
+                <SquarePen aria-hidden />
                 {t('newChat')}
-              </p>
-            </NavLink>
+              </NavLink>
+            </Button>
+            <Button variant="sidebar-item" asChild className="mx-4 mt-2 flex">
+              <NavLink to="/settings/knowledge" onClick={closeNavOnMobile}>
+                <BookOpen
+                  className="text-muted-foreground size-5 shrink-0"
+                  aria-hidden
+                />
+                {t('settings.sources.label')}
+              </NavLink>
+            </Button>
             <Button variant="sidebar-item" asChild className="mx-4 mt-2 flex">
               <NavLink
                 to={ACTIVITY_ROOT}
@@ -875,59 +878,15 @@ export default function Navigation({ navOpen, setNavOpen }: NavigationProps) {
               </Link>
             </Button>
           </div>
-          <div className="text-foreground flex flex-col justify-end">
-            <div className="flex items-center justify-between py-1">
-              <Help />
-
-              <div className="flex items-center gap-1 pr-4">
-                <NavLink
-                  target="_blank"
-                  to={'https://discord.gg/vN7YFfdMpj'}
-                  className={`${focusRing} hover:bg-sidebar-accent rounded-full outline-none`}
-                >
-                  <img
-                    src={Discord}
-                    width={24}
-                    height={24}
-                    alt={t('navigation.social.discord')}
-                    className="m-2 w-6 self-center filter dark:invert"
-                  />
-                </NavLink>
-                <NavLink
-                  target="_blank"
-                  to={'https://x.com/docsgptai'}
-                  className={`${focusRing} hover:bg-sidebar-accent rounded-full outline-none`}
-                >
-                  <img
-                    src={Twitter}
-                    width={20}
-                    height={20}
-                    alt={t('navigation.social.x')}
-                    className="m-2 self-center filter dark:invert"
-                  />
-                </NavLink>
-                <NavLink
-                  target="_blank"
-                  to={'https://github.com/arc53/docsgpt'}
-                  className={`${focusRing} hover:bg-sidebar-accent rounded-full outline-none`}
-                >
-                  <img
-                    src={Github}
-                    alt={t('navigation.social.github')}
-                    width={28}
-                    height={28}
-                    className="m-2 self-center filter dark:invert"
-                  />
-                </NavLink>
-              </div>
-            </div>
+          <div className="py-1">
+            <Help />
           </div>
         </div>
       </div>
       <MobileTopBar
         onOpenSidebar={() => setNavOpen(true)}
         onNewChat={routeSection ? undefined : newChat}
-        title={mobileTitle}
+        title={mobileTitle ?? t('brand.name')}
         agentImage={
           !routeSection && selectedAgent
             ? (selectedAgent.image ?? '')

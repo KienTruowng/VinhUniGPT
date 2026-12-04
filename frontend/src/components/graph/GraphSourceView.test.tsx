@@ -415,9 +415,7 @@ describe('GraphSourceView', () => {
     const text = container.textContent ?? '';
     expect(text).toContain('Key Accounts');
     expect(text).toContain('settings.sources.graphrag.view.title');
-    expect(text).toContain(
-      `${(371).toLocaleString()} entities · ${(1172).toLocaleString()} relationships`,
-    );
+    expect(text).toContain('371 entities · 1,172 relationships');
     expect(buttonByText('Test retrieval')).toBeDefined();
     expect(service.getSourceGraph).toHaveBeenCalledWith('doc', null, 100);
   });

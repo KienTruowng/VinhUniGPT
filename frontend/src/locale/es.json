@@ -1470,7 +1470,7 @@
     "account": "Cuenta",
     "accountDisabled": "Tu cuenta ha sido deshabilitada. Contacta a tu administrador.",
     "notAuthorized": "Tu cuenta no está autorizada para acceder a este espacio de trabajo. Inicia sesión con otra cuenta o contacta a tu administrador.",
-    "signInToContinue": "Inicia sesión para continuar en DocsGPT",
+    "signInToContinue": "Inicia sesión para continuar en VinhUniGPT",
     "signInWith": "Iniciar sesión con {{provider}}",
     "signInWithSSO": "Iniciar sesión con SSO",
     "signOut": "Cerrar sesión"
@@ -1554,6 +1554,23 @@
       "person_request_expired": "Solicitud caducada",
       "trigger": "Webhook recibido"
     }
+  },
+  "brand": {
+    "attribution": {
+      "description": "VinhUniGPT se basa en DocsGPT, el proyecto de código abierto de Arc53.",
+      "license": "Licencia MIT",
+      "source": "Código fuente de DocsGPT",
+      "title": "Acerca de VinhUniGPT"
+    },
+    "home": {
+      "assessment": "Evaluación académica",
+      "assessmentQuestion": "¿Cómo se evalúa el rendimiento según la normativa de grado?",
+      "description": "Consulta la normativa universitaria y pregunta sobre los documentos a los que tienes acceso.",
+      "training": "Normativa académica",
+      "trainingQuestion": "¿Qué dice la normativa académica sobre la inscripción en asignaturas?"
+    },
+    "name": "VinhUniGPT",
+    "university": "Universidad de Vinh"
   },
   "cancel": "Cancelar",
   "chat": "Chat",
@@ -2914,7 +2931,7 @@
       },
       "removeFile": "Quitar {{name}}",
       "repoUrl": "URL del Repositorio",
-      "select": "Elige cómo cargar tu documento en DocsGPT",
+      "select": "Elige cómo cargar tu documento en VinhUniGPT",
       "selectFolder": "O elige una carpeta entera",
       "selectSource": "Añadir conocimiento",
       "selectedFiles": "Archivos Seleccionados",
@@ -4400,7 +4417,7 @@
         "dangerZone": "Zona de peligro",
         "models": "Modelos"
       },
-      "subtitle": "Elige el aspecto de DocsGPT, el idioma que usa y el modelo que ejecuta sus propias tareas.",
+      "subtitle": "Elige el aspecto de VinhUniGPT, el idioma que usa y el modelo que ejecuta sus propias tareas.",
       "taskModel": "Modelo de tareas",
       "taskModelDescription": "Redacta formularios, crea grafos de conocimiento y revisa monitores. Los chats usan el modelo del agente.",
       "taskModelFailed": "{{model}} no pudo ejecutar tu última tarea: su proveedor rechazó la clave de API. Elige otro modelo o pide a un administrador que revise la clave.",
@@ -5054,7 +5071,7 @@
         "partial": "Parcial: {{indexed}} de {{total}} archivos indexados, límite {{limit}} tokens.",
         "partialHint": "Divide la carpeta en fuentes más pequeñas, elige una subcarpeta o elimina duplicados para indexar el resto."
       },
-      "subtitle": "Contenido que DocsGPT puede buscar y citar: archivos subidos, sitios web, wikis y contenido sincronizado desde tus conexiones.",
+      "subtitle": "Contenido que VinhUniGPT puede buscar y citar: archivos subidos, sitios web, wikis y contenido sincronizado desde tus conexiones.",
       "syncConfirmation": "¿Sincronizar \"{{sourceName}}\"?",
       "syncConsequence": "Su contenido se actualiza desde tu almacenamiento en la nube, lo que puede sobrescribir los cambios que hiciste en fragmentos concretos.",
       "syncDone": "Listo",
@@ -6048,9 +6065,9 @@
     }
   },
   "sharedConv": {
-    "button": "Comienza con DocsGPT",
-    "meta": "DocsGPT utiliza GenAI, por favor revisa la información crítica utilizando fuentes.",
-    "metaDescription": "Conversaciones compartidas con DocsGPT",
+    "button": "Comienza con VinhUniGPT",
+    "meta": "VinhUniGPT utiliza GenAI, por favor revisa la información crítica utilizando fuentes.",
+    "metaDescription": "Conversaciones compartidas con VinhUniGPT",
     "subtitle": "Creado con"
   },
   "sidePanel": {
@@ -6060,7 +6077,7 @@
     "expand": "Ampliar"
   },
   "sourceDocs": "Fuente",
-  "tagline": "DocsGPT utiliza GenAI, por favor revisa información crítica utilizando fuentes.",
+  "tagline": "VinhUniGPT utiliza GenAI, por favor revisa información crítica utilizando fuentes.",
   "teamAccess": {
     "editor": "Editor",
     "viewer": "Lector"

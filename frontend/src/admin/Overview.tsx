@@ -64,7 +64,7 @@ export default function Overview() {
   return (
     <div>
       <Section title="Users">
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             label="Total users"
             value={fmtNumber(users.total)}
@@ -83,7 +83,7 @@ export default function Overview() {
       </Section>
 
       <Section title="Activity">
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard label="Agents" value={fmtNumber(data.agents)} />
           <StatCard label="Sources" value={fmtNumber(data.sources)} />
           <StatCard
@@ -95,7 +95,7 @@ export default function Overview() {
       </Section>
 
       <Section title="Security & access">
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             label="Failed logins (7d)"
             value={fmtNumber(failed)}
