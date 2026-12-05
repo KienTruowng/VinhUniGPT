@@ -1,7 +1,9 @@
-import { LogOut } from 'lucide-react';
+import { KeyRound, LogOut } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import useTokenAuth from '../hooks/useTokenAuth';
+import LocalPasswordDialog from './LocalPasswordDialog';
 import { Avatar } from './ui/avatar';
 import { Button } from './ui/button';
 import {
@@ -25,9 +27,16 @@ export default function ProfileButton({
   size?: 'xs' | 'sm';
 } = {}) {
   const { t } = useTranslation();
-  const { authType, userName, userEmail, userPicture, logout } = useTokenAuth();
+  const { authType, userName, userEmail, userPicture, logout, token } =
+    useTokenAuth();
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [logoutError, setLogoutError] = useState(false);
 
-  if (authType !== 'oidc' || (!userName && !userEmail)) return null;
+  if (
+    (authType !== 'oidc' && authType !== 'local') ||
+    (!userName && !userEmail)
+  )
+    return null;
 
   const initial = (userName || userEmail || '?').charAt(0).toUpperCase();
   // `sm` is size-8/text-sm, `lg` is size-10/text-base; the size variant
@@ -49,50 +58,78 @@ export default function ProfileButton({
     );
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        {/* inline + pill: the avatar sets the size and the Button brings
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          {/* inline + pill: the avatar sets the size and the Button brings
             only the round focus ring; ghost's hover fill sits under it. */}
-        <Button
-          type="button"
-          variant="ghost"
-          size="inline"
-          shape="pill"
-          aria-label={t('auth.account')}
-        >
-          {renderAvatar(size)}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={8} className="w-64">
-        <DropdownMenuLabel>
-          <div className="flex items-center gap-3">
-            {renderAvatar('lg')}
-            <span className="flex min-w-0 flex-col">
-              {userName && (
-                <span
-                  className="text-foreground truncate text-sm font-medium"
-                  title={userName}
-                >
-                  {userName}
-                </span>
-              )}
-              {userEmail && (
-                <span
-                  className="text-muted-foreground truncate text-xs font-normal"
-                  title={userEmail}
-                >
-                  {userEmail}
-                </span>
-              )}
-            </span>
-          </div>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={logout} data-testid="oidc-signout">
-          <LogOut aria-hidden />
-          {t('auth.signOut')}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <Button
+            type="button"
+            variant="ghost"
+            size="inline"
+            shape="pill"
+            aria-label={t('auth.account')}
+          >
+            {renderAvatar(size)}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" sideOffset={8} className="w-64">
+          <DropdownMenuLabel>
+            <div className="flex items-center gap-3">
+              {renderAvatar('lg')}
+              <span className="flex min-w-0 flex-col">
+                {userName && (
+                  <span
+                    className="text-foreground truncate text-sm font-medium"
+                    title={userName}
+                  >
+                    {userName}
+                  </span>
+                )}
+                {userEmail && (
+                  <span
+                    className="text-muted-foreground truncate text-xs font-normal"
+                    title={userEmail}
+                  >
+                    {userEmail}
+                  </span>
+                )}
+              </span>
+            </div>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          {authType === 'local' && (
+            <DropdownMenuItem onSelect={() => setChangingPassword(true)}>
+              <KeyRound aria-hidden />
+              {t('auth.local.changePassword')}
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem
+            onSelect={(event) => {
+              if (authType === 'local') event.preventDefault();
+              void Promise.resolve(logout()).catch(() => setLogoutError(true));
+            }}
+            data-testid={
+              authType === 'local' ? 'local-signout' : 'oidc-signout'
+            }
+          >
+            <LogOut aria-hidden />
+            {t('auth.signOut')}
+          </DropdownMenuItem>
+          {logoutError && (
+            <p role="alert" className="text-destructive px-2 py-1 text-sm">
+              {t('auth.local.unavailable')}
+            </p>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {authType === 'local' && changingPassword && (
+        <LocalPasswordDialog
+          open={changingPassword}
+          onOpenChange={setChangingPassword}
+          token={token}
+        />
+      )}
+    </>
   );
 }

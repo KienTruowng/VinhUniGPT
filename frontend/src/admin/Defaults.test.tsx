@@ -170,7 +170,7 @@ describe('Admin Defaults', () => {
     admin.getSourceDefaults.mockResolvedValue(body());
     await render();
     expect(text()).toContain(
-      'The settings new sources and new agents start with, and the model VinhGPT uses for background tasks.',
+      'The settings new sources and new agents start with, and the model VinhUniGPT uses for background tasks.',
     );
     expect(text()).toContain(
       'Applies to sources created from now on. Existing sources keep their own settings.',

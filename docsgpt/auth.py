@@ -53,6 +53,10 @@ def handle_auth(request, data={}):
     from docsgpt.api.pat.tokens import authenticate_pat, looks_like_pat
 
     bearer = _bearer_value(request)
+    if settings.AUTH_TYPE == "local":
+        from docsgpt.security.vinhgpt_local_auth import decode_token
+
+        return decode_token(bearer) if bearer else None
     if looks_like_pat(bearer):
         claims = authenticate_pat(bearer, request)
         return principal_refusal(claims) or claims

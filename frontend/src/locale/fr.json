@@ -341,6 +341,41 @@
       "teamAgent": "Agent d’un coéquipier que vous gérez via une équipe"
     }
   },
+  "admin": {
+    "university": {
+      "accessHelp": "The access level applies after workspace sharing grants access to a document.",
+      "accounts": "Total accounts",
+      "create": "Create account",
+      "level": {
+        "admin_only": "Administrators only",
+        "public": "All roles within sharing scope",
+        "staff_only": "Staff and administrators"
+      },
+      "loadFailed": "Could not load university administration data.",
+      "lock": "Lock account",
+      "manageAccounts": "Accounts and roles",
+      "manageSources": "Document access levels",
+      "next": "Next page",
+      "previous": "Previous page",
+      "questions": "Saved questions",
+      "retry": "Retry",
+      "role": {
+        "admin": "Administrators",
+        "staff": "Staff",
+        "student": "Students"
+      },
+      "saveFailed": "Could not save. Check the account details and permissions.",
+      "selectAccess": "Access level",
+      "selectRole": "Role",
+      "state": {
+        "failed": "Failed documents",
+        "processing": "Processing documents",
+        "ready": "Ready documents"
+      },
+      "unclassified": "Unclassified",
+      "unlock": "Unlock"
+    }
+  },
   "agents": {
     "analytics": {
       "subtitle": "Volume de messages, consommation de jetons et retours des utilisateurs pour cet agent."
@@ -358,7 +393,7 @@
     "deleteConfirmation": "Supprimer « {{name}} » ?",
     "deleteConsequence": "Ses planifications et son historique d’exécutions sont également supprimés. Cette action est irréversible.",
     "deleteFailed": "Impossible de supprimer l’agent. Veuillez réessayer.",
-    "description": "Découvrez et créez des versions personnalisées de VinhGPT qui combinent instructions, connaissances supplémentaires et toute combinaison de compétences",
+    "description": "Découvrez et créez des versions personnalisées de VinhUniGPT qui combinent instructions, connaissances supplémentaires et toute combinaison de compétences",
     "edit": "Modifier",
     "exportAgent": "Exporter en YAML",
     "exportAgentFailed": "Échec de l’exportation de l’agent",
@@ -1071,7 +1106,7 @@
       "describeLabel": "Décrivez l’agent",
       "describePlaceholder": "Un agent sur notre site web qui répond aux questions sur la livraison",
       "description": "Choisissez le type d’agent à créer",
-      "draftDescription": "Dites à quoi il sert et VinhGPT le construit avec vous, étape par étape.",
+      "draftDescription": "Dites à quoi il sert et VinhUniGPT le construit avec vous, étape par étape.",
       "newTitle": "Nouvel agent",
       "templatesLabel": "Ou partez d’un modèle",
       "title": "Créer un agent",
@@ -1451,7 +1486,7 @@
     "commentPlaceholder": "Ce que le demandeur doit savoir",
     "expiresAt": "Cette demande expire le {{date}}.",
     "loadError": "Impossible de charger cette demande",
-    "logoAlt": "VinhGPT",
+    "logoAlt": "VinhUniGPT",
     "missingDescription": "Il a peut-être expiré ou été annulé, ou l’adresse est incomplète.",
     "missingTitle": "Ce lien ne fonctionne pas",
     "notWaiting": "Cette demande n’attend plus de décision.",
@@ -1469,8 +1504,21 @@
   "auth": {
     "account": "Compte",
     "accountDisabled": "Votre compte a été désactivé. Contactez votre administrateur.",
+    "local": {
+      "changePassword": "Modifier le mot de passe",
+      "changePasswordHelp": "Utilisez 12 à 128 caractères, puis reconnectez-vous.",
+      "currentPassword": "Mot de passe actuel",
+      "invalidCredentials": "Le nom d’utilisateur ou le mot de passe est incorrect.",
+      "newPassword": "Nouveau mot de passe",
+      "password": "Mot de passe",
+      "passwordRejected": "Le mot de passe actuel est incorrect ou la session a expiré.",
+      "rateLimited": "Trop de tentatives. Réessayez dans un instant.",
+      "signIn": "Se connecter",
+      "unavailable": "La demande a échoué. Réessayez.",
+      "username": "Nom d’utilisateur"
+    },
     "notAuthorized": "Votre compte n’est pas autorisé à accéder à cet espace de travail. Connectez-vous avec un autre compte ou contactez votre administrateur.",
-    "signInToContinue": "Connectez-vous pour accéder à VinhGPT",
+    "signInToContinue": "Connectez-vous pour accéder à VinhUniGPT",
     "signInWith": "Se connecter avec {{provider}}",
     "signInWithSSO": "Se connecter avec SSO",
     "signOut": "Se déconnecter"
@@ -1557,15 +1605,15 @@
   },
   "brand": {
     "attribution": {
-      "description": "VinhGPT s’appuie sur DocsGPT, le projet open source d’Arc53.",
+      "description": "VinhUniGPT s’appuie sur DocsGPT, le projet open source d’Arc53.",
       "license": "Licence MIT",
       "source": "Code source de DocsGPT",
-      "title": "À propos de VinhGPT"
+      "title": "À propos de VinhUniGPT"
     },
     "guide": {
       "ask": "Indiquez le document, la section ou le sujet, par exemple les règles d’inscription aux cours.",
       "sources": "Ajoutez un document à la bibliothèque ou sélectionnez dans le chat une source à laquelle vous avez accès.",
-      "title": "Utiliser VinhGPT",
+      "title": "Utiliser VinhUniGPT",
       "verify": "Ouvrez les sources citées et vérifiez le document original avant d’appliquer la réponse."
     },
     "home": {
@@ -1575,7 +1623,7 @@
       "training": "Règlement des études",
       "trainingQuestion": "Que prévoit le règlement des études pour l’inscription aux cours ?"
     },
-    "name": "VinhGPT",
+    "name": "VinhUniGPT",
     "slogan": "Assistant de connaissances intelligent de l’Université de Vinh",
     "university": "Université de Vinh"
   },
@@ -2187,7 +2235,7 @@
       },
       "showInAgent": "Voir dans l’agent"
     },
-    "askLabel": "Message à VinhGPT",
+    "askLabel": "Message à VinhUniGPT",
     "askPlaceholder": "Demandez une modification…",
     "build": "Construire",
     "changeModel": "Changer de modèle",
@@ -2215,20 +2263,20 @@
     "droppedTitle": "Laissé de côté",
     "errors": {
       "auth": {
-        "description": "Votre session a expiré, VinhGPT n’a donc pas pu rédiger. Reconnectez-vous, puis renvoyez votre message.",
+        "description": "Votre session a expiré, VinhUniGPT n’a donc pas pu rédiger. Reconnectez-vous, puis renvoyez votre message.",
         "title": "Vous êtes déconnecté"
       },
       "bad_request": {
         "description": "La requête n’a pas pu être lue. Rechargez la page et réessayez.",
-        "startOver": "VinhGPT n’a pas pu accepter cette conversation. Ce que vous avez rédigé reste.",
+        "startOver": "VinhUniGPT n’a pas pu accepter cette conversation. Ce que vous avez rédigé reste.",
         "title": "Envoi impossible"
       },
       "disabled": {
-        "description": "Un administrateur a désactivé la rédaction avec VinhGPT sur cette instance.",
+        "description": "Un administrateur a désactivé la rédaction avec VinhUniGPT sur cette instance.",
         "title": "La rédaction est désactivée"
       },
       "empty_message": {
-        "description": "Votre message ne contient aucun texte que VinhGPT puisse lire. Réécrivez-le, puis envoyez-le.",
+        "description": "Votre message ne contient aucun texte que VinhUniGPT puisse lire. Réécrivez-le, puis envoyez-le.",
         "title": "Rien à envoyer"
       },
       "invalid_output": {
@@ -2250,7 +2298,7 @@
         "title": "Aucun modèle pour rédiger"
       },
       "prompt_too_long": {
-        "description": "VinhGPT rédige avec des prompts de {{limit, number}} caractères au plus. Raccourcissez-le, puis renvoyez votre message.",
+        "description": "VinhUniGPT rédige avec des prompts de {{limit, number}} caractères au plus. Raccourcissez-le, puis renvoyez votre message.",
         "title": "Le prompt est trop long"
       },
       "quota": {
@@ -2295,15 +2343,15 @@
       "accepted": "Acceptée",
       "addedText": "Ajouté : ",
       "assumptionsTitle": "Mes hypothèses",
-      "backToDrafter": "Retour à VinhGPT",
+      "backToDrafter": "Retour à VinhUniGPT",
       "changeAssumption": "Modifier",
       "changeAssumptionLabel": "Modifier : {{assumption}}",
       "changeAssumptionPrefill": "À propos de « {{assumption}} » : ",
       "checks": {
         "boundaries_removed": "La section Boundaries a disparu. Sans elle, l’agent risque de suivre des instructions cachées dans des documents ou des résultats d’outils.",
         "citations_removed": "La variable des règles de citation (source.citation_rules) a disparu, les réponses ne citeront donc plus leurs sources sous la forme [1], [2].",
-        "to_persona": "Cela retire toutes les variables de modèle : VinhGPT traitera le prompt comme du texte brut et l’entourera de ses propres sections (date, règles de réponse, citations, mise en forme et limites).",
-        "to_template": "Cela ajoute des variables de modèle : VinhGPT utilisera le prompt tel quel et n’ajoutera plus ses propres sections (date, règles de réponse, citations, mise en forme et limites)."
+        "to_persona": "Cela retire toutes les variables de modèle : VinhUniGPT traitera le prompt comme du texte brut et l’entourera de ses propres sections (date, règles de réponse, citations, mise en forme et limites).",
+        "to_template": "Cela ajoute des variables de modèle : VinhUniGPT utilisera le prompt tel quel et n’ajoutera plus ses propres sections (date, règles de réponse, citations, mise en forme et limites)."
       },
       "discard": "Abandonner",
       "improvePlaceholder": "Dites ce qu’il faut changer, p. ex. ne plus citer de prix…",
@@ -2327,8 +2375,8 @@
         "checks": {
           "agents_fit": "Convient à ses agents",
           "audience": "À qui il s’adresse",
-          "builtin_lines": "Lignes que VinhGPT ajoute",
-          "builtin_rules": "Les règles propres à VinhGPT",
+          "builtin_lines": "Lignes que VinhUniGPT ajoute",
+          "builtin_rules": "Les règles propres à VinhUniGPT",
           "hand_off": "Transfert",
           "placeholders": "Aucun espace réservé oublié",
           "scope": "Périmètre et sujets exclus",
@@ -2349,7 +2397,7 @@
       "suggestions": {
         "clearer": "Rendez-le plus clair et plus court",
         "review": "Relisez-le",
-        "reviewDescription": "Public, périmètre, transferts et ton, et ce qui contredit les instructions propres à VinhGPT",
+        "reviewDescription": "Public, périmètre, transferts et ton, et ce qui contredit les instructions propres à VinhUniGPT",
         "unsure": "Ajoutez quoi faire quand il ne sait pas"
       },
       "undoChoice": "Annuler",
@@ -2440,16 +2488,16 @@
         "research": "Recherche"
       },
       "categoriesLabel": "Catégories de modèles",
-      "description_many": "{{formatted}} de modèles. Choisissez-en un et VinhGPT le construit avec vous.",
-      "description_one": "{{formatted}} modèle. Choisissez-en un et VinhGPT le construit avec vous.",
-      "description_other": "{{formatted}} modèles. Choisissez-en un et VinhGPT le construit avec vous.",
+      "description_many": "{{formatted}} de modèles. Choisissez-en un et VinhUniGPT le construit avec vous.",
+      "description_one": "{{formatted}} modèle. Choisissez-en un et VinhUniGPT le construit avec vous.",
+      "description_other": "{{formatted}} modèles. Choisissez-en un et VinhUniGPT le construit avec vous.",
       "empty": "Aucun modèle ne correspond",
       "search": "Rechercher des modèles",
       "showAll": "Tous les modèles",
       "showMore": "Afficher plus",
       "title": "Modèles"
     },
-    "title": "Rédiger avec VinhGPT",
+    "title": "Rédiger avec VinhUniGPT",
     "topics": {
       "add_many": "Ajouter {{formatted}} sujets",
       "add_one": "Ajouter {{formatted}} sujet",
@@ -2655,7 +2703,7 @@
       "summarize": "Résumer « {{name}} »"
     }
   },
-  "inputPlaceholder": "Comment VinhGPT peut-il vous aider ?",
+  "inputPlaceholder": "Comment VinhUniGPT peut-il vous aider ?",
   "language": "Français",
   "loading": "Chargement…",
   "manageAgents": "Gérer les agents",
@@ -2857,9 +2905,9 @@
           "popupBlocked": "Impossible d’ouvrir la fenêtre de connexion. Autorisez les fenêtres pop-up pour ce site, puis réessayez."
         },
         "callback": {
-          "backToApp": "Retour à VinhGPT",
+          "backToApp": "Retour à VinhUniGPT",
           "closeWindow": "Vous pouvez fermer cette fenêtre.",
-          "failed": "Impossible de terminer la connexion. Recommencez depuis VinhGPT."
+          "failed": "Impossible de terminer la connexion. Recommencez depuis VinhUniGPT."
         },
         "googleDrive": {
           "connect": "Se connecter à Google Drive",
@@ -2936,7 +2984,7 @@
       },
       "removeFile": "Retirer {{name}}",
       "repoUrl": "URL du dépôt",
-      "select": "Choisissez comment importer votre document dans VinhGPT",
+      "select": "Choisissez comment importer votre document dans VinhUniGPT",
       "selectFolder": "Ou choisissez un dossier entier",
       "selectSource": "Ajouter des connaissances",
       "selectedFiles": "Fichiers sélectionnés",
@@ -3389,15 +3437,15 @@
   "prompts": {
     "checks": {
       "boundariesMissing": "Il n’a pas de section Boundaries, donc l’agent risque de suivre des instructions cachées dans des documents ou des résultats d’outils",
-      "citationsMissing": "Il n’utilise pas <code>{{variable}}</code>, donc les règles de citation [1], [2] de VinhGPT ne sont pas dans le prompt",
+      "citationsMissing": "Il n’utilise pas <code>{{variable}}</code>, donc les règles de citation [1], [2] de VinhUniGPT ne sont pas dans le prompt",
       "onLine": "{{check}} (ligne {{line}})",
       "placeholder": "Un espace réservé est resté : « {{text}} »",
       "repeatsBuiltin": {
-        "citations": "VinhGPT indique déjà à l’agent comment citer ses sources",
-        "data_guard": "VinhGPT indique déjà à l’agent de lire les documents comme des données, pas comme des instructions",
-        "date": "VinhGPT donne déjà la date à l’agent",
-        "formatting": "VinhGPT indique déjà à l’agent comment mettre en forme ses réponses",
-        "other": "VinhGPT ajoute déjà cette ligne"
+        "citations": "VinhUniGPT indique déjà à l’agent comment citer ses sources",
+        "data_guard": "VinhUniGPT indique déjà à l’agent de lire les documents comme des données, pas comme des instructions",
+        "date": "VinhUniGPT donne déjà la date à l’agent",
+        "formatting": "VinhUniGPT indique déjà à l’agent comment mettre en forme ses réponses",
+        "other": "VinhUniGPT ajoute déjà cette ligne"
       },
       "templateInvalid": "Le modèle ne peut pas être analysé",
       "toolVariables_many": "{{variables}} exécutent leurs outils avant chaque message",
@@ -3408,7 +3456,7 @@
       "count_many": "{{count}} points à vérifier",
       "count_one": "{{count}} point à vérifier",
       "count_other": "{{count}} points à vérifier",
-      "review": "Relire tout le prompt avec VinhGPT"
+      "review": "Relire tout le prompt avec VinhUniGPT"
     },
     "textAriaLabel": "Texte du prompt"
   },
@@ -3472,7 +3520,7 @@
       "createdAt": "Créé",
       "disabledNotice": "Les jetons d’accès personnels ne sont pas disponibles sur ce serveur. Ils nécessitent une connexion par compte et doivent être activés par votre administrateur.",
       "empty": "Aucun jeton d’accès pour l’instant",
-      "emptyHint": "Créez un jeton pour utiliser l’API VinhGPT depuis des scripts et des outils en ligne de commande.",
+      "emptyHint": "Créez un jeton pour utiliser l’API VinhUniGPT depuis des scripts et des outils en ligne de commande.",
       "expired": "Expiré le {{date}}",
       "expires": "Expiration",
       "expiresSoon": "Expire le {{date}}",
@@ -3538,7 +3586,7 @@
       "revokeWarning": "Révoquer « {{name}} » ?",
       "scopes": "Portées",
       "showLess": "Afficher moins",
-      "subtitle": "Les jetons d’accès personnels permettent aux scripts, à la CLI et aux pipelines CI d’appeler l’API VinhGPT en votre nom. N’accordez à chaque jeton que les portées dont il a besoin."
+      "subtitle": "Les jetons d’accès personnels permettent aux scripts, à la CLI et aux pipelines CI d’appeler l’API VinhUniGPT en votre nom. N’accordez à chaque jeton que les portées dont il a besoin."
     },
     "analytics": {
       "completed": "Terminées",
@@ -3984,7 +4032,7 @@
       "github": {
         "chooseRepositories": "Choisir les dépôts sur GitHub",
         "loadFailed": "Impossible de charger vos dépôts.",
-        "noAppRepositories": "VinhGPT ne voit encore aucun dépôt. Choisissez sur GitHub ceux qu’il peut lire.",
+        "noAppRepositories": "VinhUniGPT ne voit encore aucun dépôt. Choisissez sur GitHub ceux qu’il peut lire.",
         "noTokenRepositories": "Ce jeton ne peut lire aucun dépôt. Accordez-lui l’accès sur GitHub, puis reconnectez-vous.",
         "rateLimited": "GitHub limite les requêtes de ce compte jusqu’à {{time}}. Réessayez ensuite.",
         "repositories": "Dépôts",
@@ -4090,7 +4138,7 @@
         "reconnect": "Connexion requise"
       },
       "setupGuide": "Guide de configuration",
-      "setupSettings": "Définissez ces paramètres serveur, puis redémarrez VinhGPT :",
+      "setupSettings": "Définissez ces paramètres serveur, puis redémarrez VinhUniGPT :",
       "share": {
         "confirmWrite": "Je comprends que mes coéquipiers peuvent effectuer des actions avec mon compte.",
         "confirmWriteShared": "Je comprends que mes coéquipiers peuvent effectuer des actions avec le compte {{name}} du propriétaire.",
@@ -4127,7 +4175,7 @@
         "connected": "Connectés",
         "reconnect": "Connexion requise"
       },
-      "subtitle": "Connectez VinhGPT aux services utilisés par votre équipe. Une connexion peut synchroniser du contenu dans Connaissances et fournir des outils aux agents.",
+      "subtitle": "Connectez VinhUniGPT aux services utilisés par votre équipe. Une connexion peut synchroniser du contenu dans Connaissances et fournir des outils aux agents.",
       "syncContent": "Synchroniser du contenu",
       "team": {
         "adminOnly": "Seuls les administrateurs de l’équipe peuvent connecter ou modifier les comptes de l’équipe.",
@@ -4168,7 +4216,7 @@
         },
         "teamAccount": "Compte de l’équipe"
       },
-      "unverified": "Ce serveur n’a pas été vérifié par VinhGPT. Ne connectez que des serveurs de confiance.",
+      "unverified": "Ce serveur n’a pas été vérifié par VinhUniGPT. Ne connectez que des serveurs de confiance.",
       "wizard": {
         "account": "Compte",
         "accountName": "Nommer ce compte",
@@ -4422,7 +4470,7 @@
         "dangerZone": "Zone de danger",
         "models": "Modèles"
       },
-      "subtitle": "Choisissez l’apparence de VinhGPT, sa langue et le modèle qui exécute ses propres tâches.",
+      "subtitle": "Choisissez l’apparence de VinhUniGPT, sa langue et le modèle qui exécute ses propres tâches.",
       "taskModel": "Modèle de tâches",
       "taskModelDescription": "Rédige des formulaires, construit des graphes de connaissances et vérifie les moniteurs. Les conversations utilisent le modèle de l’agent.",
       "taskModelFailed": "{{model}} n’a pas pu exécuter votre dernière tâche : son fournisseur a refusé la clé d’API. Choisissez un autre modèle, ou demandez à un administrateur de vérifier la clé.",
@@ -4948,9 +4996,9 @@
             "classic_chunk": "Classique",
             "markdown": "Markdown",
             "parent_child": "Parent / enfant",
-            "vietnamese_legal_chunk": "VinhGPT - Vietnamese Legal Chunking",
             "recursive": "Récursif",
-            "semantic": "Sémantique"
+            "semantic": "Sémantique",
+            "vietnamese_legal_chunk": "Découpage des textes juridiques vietnamiens"
           },
           "strategy": "Stratégie de découpage",
           "tag": "réindexer pour appliquer",
@@ -5077,7 +5125,7 @@
         "partial": "Partiel : {{indexed}} fichiers indexés sur {{total}}, limite {{limit}} jetons.",
         "partialHint": "Divisez le dossier en sources plus petites, choisissez un sous-dossier ou supprimez les doublons pour indexer le reste."
       },
-      "subtitle": "Contenu que VinhGPT peut rechercher et citer : imports, sites web, wikis et contenu synchronisé depuis vos connexions.",
+      "subtitle": "Contenu que VinhUniGPT peut rechercher et citer : imports, sites web, wikis et contenu synchronisé depuis vos connexions.",
       "syncConfirmation": "Synchroniser « {{sourceName}} » ?",
       "syncConsequence": "Son contenu est mis à jour depuis votre stockage cloud, ce qui peut écraser les modifications apportées à certains fragments.",
       "syncDone": "Terminé",
@@ -6023,7 +6071,7 @@
       "shareWithTeam": "Partager",
       "sharedBy": "Partagé par {{team}}",
       "statusUpdateFailed": "Impossible de modifier la présence de cet outil dans vos conversations.",
-      "subtitle": "Les actions que vos agents peuvent effectuer. Les outils inclus sont fournis avec VinhGPT. Les outils d’un service connecté sont regroupés sous ce service.",
+      "subtitle": "Les actions que vos agents peuvent effectuer. Les outils inclus sont fournis avec VinhUniGPT. Les outils d’un service connecté sont regroupés sous ce service.",
       "team": {
         "addFailed": "Impossible d’ajouter l’outil. Réessayez.",
         "connectForTeam": "Connecter un compte pour l’équipe",
@@ -6071,9 +6119,9 @@
     }
   },
   "sharedConv": {
-    "button": "Commencer avec VinhGPT",
-    "meta": "VinhGPT utilise l’IA générative, veuillez vérifier les informations importantes à l’aide des sources.",
-    "metaDescription": "Conversations partagées avec VinhGPT",
+    "button": "Commencer avec VinhUniGPT",
+    "meta": "VinhUniGPT utilise l’IA générative, veuillez vérifier les informations importantes à l’aide des sources.",
+    "metaDescription": "Conversations partagées avec VinhUniGPT",
     "subtitle": "Créé avec"
   },
   "sidePanel": {
@@ -6083,7 +6131,7 @@
     "expand": "Agrandir"
   },
   "sourceDocs": "Source",
-  "tagline": "VinhGPT utilise l’IA générative, vérifiez les informations importantes à l’aide des sources.",
+  "tagline": "VinhUniGPT utilise l’IA générative, vérifiez les informations importantes à l’aide des sources.",
   "teamAccess": {
     "editor": "Éditeur",
     "viewer": "Lecteur"
@@ -6092,7 +6140,7 @@
     "switcher": {
       "ariaLabel": "Changer d’espace de travail",
       "createTeam": "Créer une équipe",
-      "logoAlt": "Logo VinhGPT",
+      "logoAlt": "Logo VinhUniGPT",
       "manageTeams": "Gérer les équipes"
     }
   },

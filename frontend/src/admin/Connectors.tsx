@@ -156,7 +156,7 @@ function SetupGuide({
       description={
         optionalOAuth
           ? `Members can already connect ${connector.name} with their own access tokens. To also offer Sign in with ${connector.name}, register a GitHub App, then set these server settings and restart the API and the worker.`
-          : 'Register VinhGPT as an OAuth app with the provider, then set these server settings and restart the API and the worker.'
+          : 'Register VinhUniGPT as an OAuth app with the provider, then set these server settings and restart the API and the worker.'
       }
       footer={
         <Button
@@ -205,7 +205,7 @@ function SetupGuide({
               In the GitHub App, give repository permissions Contents and
               Metadata read-only access, and turn on Request user authorization
               (OAuth) during installation so choosing repositories returns to
-              VinhGPT. For agents to make changes, also give Issues and Pull
+              VinhUniGPT. For agents to make changes, also give Issues and Pull
               requests read and write access (Contents read and write only if
               agents should edit files). GITHUB_APP_SLUG is the name in the
               app&apos;s public link (github.com/apps/&lt;slug&gt;).

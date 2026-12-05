@@ -662,6 +662,13 @@ class StreamProcessor:
         self.initial_user_id = (
             self.decoded_token.get("sub") if self.decoded_token is not None else None
         )
+        # VinhGPT: preserve the authenticated reader before agent setup.
+        self._vinhgpt_reader_id = (
+            None
+            if self.external_caller or self.data.get("api_key")
+            else self.initial_user_id
+        )
+
         self.conversation_id = self.data.get("conversation_id")
         # Kept on the conversation and the turn's Logs row; prompt rendering
         # reads the raw request field.
@@ -767,6 +774,10 @@ class StreamProcessor:
         self._pass_setup_gate()
         self._validate_and_set_model()
         self._configure_source()
+
+        # VinhGPT: enforce university ACL before retrieval.
+        self._apply_vinhgpt_acl(self._vinhgpt_reader_id)
+
         self._configure_retriever()
         # Attachments first: the history load sizes the turn (fit check,
         # compression threshold) with them.
@@ -1813,6 +1824,25 @@ class StreamProcessor:
         data["default_model_id"] = agent.get("default_model_id") or ""
         data["models"] = agent.get("models") or []
         return data
+
+
+    def _apply_vinhgpt_acl(self, reader_id):
+        """Restrict configured sources before retrieval."""
+        from docsgpt.security.vinhgpt_retrieval_guard import (
+            guard_retrieval,
+        )
+
+        source, entries = guard_retrieval(
+            reader_id,
+            self.source,
+            self.all_sources,
+            legacy_agent_scope=bool(self._agent_data),
+        )
+
+        self.source = (
+            source if source.get("active_docs") else {}
+        )
+        self.all_sources = entries
 
     def _configure_source(self):
         """Configure the source based on agent data.

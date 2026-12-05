@@ -707,7 +707,8 @@ export default function RetrievalOptions({
   const prescreen = value.retrieval.prescreen;
   const reranker = value.retrieval.reranker;
   const relevanceOn = decision.relevance && reranker.mode !== 'off';
-  const filtering = decision.relevance && !decision.bge && reranker.mode === 'filter';
+  const filtering =
+    decision.relevance && !decision.bge && reranker.mode === 'filter';
   const strictness = strictnessOf(value);
   const showSimilarity = !scoreThresholdHidden(value.retrieval.retriever);
 
@@ -719,12 +720,12 @@ export default function RetrievalOptions({
           label={tr('relevance.mode')}
           htmlFor="retrieval-relevance-mode"
           description={
-  decision.bge
-    ? reranker.mode === 'filter'
-      ? 'BGE does not support probability filtering. Select Off or BGE Reranker.'
-      : 'Multilingual BGE Cross-Encoder (INT8). Ranking only, up to 20 candidates.'
-    : tr('relevance.modeHint')
-}
+            decision.bge
+              ? reranker.mode === 'filter'
+                ? 'BGE does not support probability filtering. Select Off or BGE Reranker.'
+                : 'Multilingual BGE Cross-Encoder (INT8). Ranking only, up to 20 candidates.'
+              : tr('relevance.modeHint')
+          }
           alignStart
         >
           <Select
@@ -748,11 +749,24 @@ export default function RetrievalOptions({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {(['off', 'reorder', 'filter'] as const).filter((mode) => !decision.bge || mode !== 'filter' || reranker.mode === 'filter').map((mode) => (
-                <SelectItem key={mode} value={mode} disabled={decision.bge && mode === "filter"}>
-                  {decision.bge && mode === 'reorder' ? 'BGE Reranker (INT8)' : tr(`relevance.modes.${mode}`)}
-                </SelectItem>
-              ))}
+              {(['off', 'reorder', 'filter'] as const)
+                .filter(
+                  (mode) =>
+                    !decision.bge ||
+                    mode !== 'filter' ||
+                    reranker.mode === 'filter',
+                )
+                .map((mode) => (
+                  <SelectItem
+                    key={mode}
+                    value={mode}
+                    disabled={decision.bge && mode === 'filter'}
+                  >
+                    {decision.bge && mode === 'reorder'
+                      ? 'BGE Reranker (INT8)'
+                      : tr(`relevance.modes.${mode}`)}
+                  </SelectItem>
+                ))}
             </SelectContent>
           </Select>
         </SettingRow>
@@ -854,7 +868,8 @@ export default function RetrievalOptions({
               disabled={disabled}
               onChange={(e) =>
                 setReranker({
-                  candidate_k: Math.min(decision.maxCandidates ?? DECISION_MAX_CANDIDATES,
+                  candidate_k: Math.min(
+                    decision.maxCandidates ?? DECISION_MAX_CANDIDATES,
                     Math.max(1, Number(e.target.value) || 1),
                   ),
                 })

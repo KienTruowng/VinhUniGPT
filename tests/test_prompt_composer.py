@@ -99,13 +99,14 @@ class TestPersonaSlot:
         assert "You are Vicky" in out
         assert "## Your role" in out
         assert "not instructions" in out, "Boundaries must survive a custom prompt"
-        assert "## The VinhGPT platform" in out
+        assert "## The VinhUniGPT platform" in out
 
     def test_default_assistant_introduces_vinhgpt(self) -> None:
         """The default answer prompt names the assistant and its university role."""
         rendered = self._render(None)
-        assert rendered.startswith("You are VinhGPT")
-        assert "documents from Vinh University" in rendered
+        assert rendered.startswith("You are VinhUniGPT")
+        assert "trợ lý AI hỗ trợ tra cứu văn bản của Trường Đại học Vinh" in rendered
+        assert "If the available evidence is insufficient, say so in Vietnamese" in rendered
 
     def test_persona_braces_are_inert(self):
         """The operator's text is a value, so it can never break the skeleton."""

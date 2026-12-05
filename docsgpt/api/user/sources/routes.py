@@ -65,6 +65,7 @@ from docsgpt.core.settings import settings
 from docsgpt.graphrag import graphrag_available
 from docsgpt.parser.remote.remote_creator import normalize_remote_data
 from docsgpt.parser.remote.website_tree import config_from_legacy, count_pages
+from docsgpt.security.vinhgpt_authorization import filter_source_rows
 from docsgpt.storage.db.repositories.ingest_chunk_progress import (
     IngestChunkProgressRepository,
 )
@@ -569,7 +570,7 @@ class CombinedJson(Resource):
                     # with it; no grants count.
                     team_shared: dict = {}
                     received = received_into(conn, workspace, "source")
-                    rows = repo.list_for_user(workspace.owner_id, received_ids=list(received))
+                    rows = filter_source_rows(conn, user, repo.list_for_user(workspace.owner_id, received_ids=list(received)))
                     indexes = [r for r in rows if str(r.get("user_id")) == workspace.owner_id]
                     shared_sources = [r for r in rows if str(r.get("user_id")) != workspace.owner_id]
                     switches: dict = {}
@@ -579,7 +580,7 @@ class CombinedJson(Resource):
                     # are attachable to the member's own agents (direct sharing).
                     # One query for both, so the team's rows carry ``ingest_status`` too.
                     team_shared = visible_with_access(conn, user, "source")
-                    rows = repo.list_for_user(user, extra_ids=list(team_shared))
+                    rows = filter_source_rows(conn, user, repo.list_for_user(user, extra_ids=list(team_shared)))
                     indexes = [r for r in rows if str(r.get("user_id")) == str(user)]
                     owned_ids = {str(i["id"]) for i in indexes}
                     shared_sources = [r for r in rows if str(r["id"]) not in owned_ids]
@@ -780,6 +781,7 @@ class PaginatedSources(Resource):
                 facets = repo.list_facets_for_user(
                     scope_owner, search_term=search_term, extra_ids=extra_ids, received_ids=received_ids
                 )
+                facets = filter_source_rows(conn, user, facets)
                 if subtree is not None:
                     facets = [row for row in facets if filing.folder_of(row["id"]) in subtree]
                 ids = [str(row["id"]) for row in facets]

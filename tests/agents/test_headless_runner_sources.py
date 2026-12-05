@@ -15,6 +15,9 @@ import pytest
 
 QUERY = '{"event": "push", "ref": "main"}'
 
+SOURCE_1 = "00000000-0000-4000-8000-000000000001"
+SOURCE_2 = "00000000-0000-4000-8000-000000000002"
+SOURCE_3 = "00000000-0000-4000-8000-000000000003"
 
 def _source(source_id: str, exposure: str = "prefetch") -> dict:
     return {"id": source_id, "config": {"retrieval": {"exposure": exposure}}}
@@ -91,13 +94,13 @@ class TestHeadlessAgenticSources:
     def test_gets_internal_search_over_every_source_and_no_prefetch(self, monkeypatch, agent_type):
         from docsgpt.agents.tools.internal_search import INTERNAL_TOOL_ID, add_internal_search_tool
 
-        seen = _run(monkeypatch, agent_type, [_source("s1"), _source("s2"), _source("s3")])
+        seen = _run(monkeypatch, agent_type, [_source(SOURCE_1), _source(SOURCE_2), _source(SOURCE_3)])
 
         assert seen["searches"] == []
         assert seen["agent_kwargs"]["retrieved_docs"] == []
         config = seen["agent_kwargs"]["retriever_config"]
-        assert _ids(config["sources"]) == ["s1", "s2", "s3"]
-        assert config["source"] == {"active_docs": ["s1", "s2", "s3"]}
+        assert _ids(config["sources"]) == [SOURCE_1, SOURCE_2, SOURCE_3]
+        assert config["source"] == {"active_docs": [SOURCE_1, SOURCE_2, SOURCE_3]}
         assert config["agent_id"] == "agent-1"
         assert config["source_owner_id"] == "owner-1"
         tools: dict = {}
@@ -105,41 +108,41 @@ class TestHeadlessAgenticSources:
         assert INTERNAL_TOOL_ID in tools
 
     def test_uses_the_agentic_prompt_preset(self, monkeypatch):
-        seen = _run(monkeypatch, "agentic", [_source("s1")])
+        seen = _run(monkeypatch, "agentic", [_source(SOURCE_1)])
         assert seen["prompts"] == ["agentic_default"]
 
     def test_mixed_exposure_prefetches_only_prefetch_sources(self, monkeypatch):
-        seen = _run(monkeypatch, "agentic", [_source("s1"), _source("s2", "agentic_tool")])
+        seen = _run(monkeypatch, "agentic", [_source(SOURCE_1), _source(SOURCE_2, "agentic_tool")])
 
         assert seen["searches"] == [QUERY]
         prefetch = seen["dispatchers"][-1]
-        assert _ids(prefetch["sources"]) == ["s1"]
-        assert prefetch["source"] == {"active_docs": ["s1"]}
+        assert _ids(prefetch["sources"]) == [SOURCE_1]
+        assert prefetch["source"] == {"active_docs": [SOURCE_1]}
         config = seen["agent_kwargs"]["retriever_config"]
-        assert _ids(config["sources"]) == ["s2"]
-        assert config["source"] == {"active_docs": ["s2"]}
+        assert _ids(config["sources"]) == [SOURCE_2]
+        assert config["source"] == {"active_docs": [SOURCE_2]}
 
 
 @pytest.mark.unit
 class TestHeadlessClassicSources:
     def test_prefetches_every_source_and_adds_no_search_tool(self, monkeypatch):
-        seen = _run(monkeypatch, "classic", [_source("s1"), _source("s2")])
+        seen = _run(monkeypatch, "classic", [_source(SOURCE_1), _source(SOURCE_2)])
 
         assert seen["searches"] == [QUERY]
-        assert _ids(seen["dispatchers"][-1]["sources"]) == ["s1", "s2"]
+        assert _ids(seen["dispatchers"][-1]["sources"]) == [SOURCE_1, SOURCE_2]
         assert "retriever_config" not in seen["agent_kwargs"]
         assert seen["prompts"] == ["default"]
 
     def test_agentic_tool_sources_get_the_search_tool(self, monkeypatch):
-        seen = _run(monkeypatch, "classic", [_source("s1"), _source("s2", "agentic_tool")])
+        seen = _run(monkeypatch, "classic", [_source(SOURCE_1), _source(SOURCE_2, "agentic_tool")])
 
         assert seen["searches"] == [QUERY]
-        assert _ids(seen["dispatchers"][-1]["sources"]) == ["s1"]
-        assert _ids(seen["agent_kwargs"]["retriever_config"]["sources"]) == ["s2"]
+        assert _ids(seen["dispatchers"][-1]["sources"]) == [SOURCE_1]
+        assert _ids(seen["agent_kwargs"]["retriever_config"]["sources"]) == [SOURCE_2]
 
     def test_the_conversation_keys_the_rerank_arm(self, monkeypatch):
         # Every turn of a conversation lands in the same rerank rollout arm, run headless or not.
-        seen = _run(monkeypatch, "classic", [_source("s1")], conversation_id="conv-1")
+        seen = _run(monkeypatch, "classic", [_source(SOURCE_1)], conversation_id="conv-1")
         assert seen["dispatchers"][-1]["conversation_id"] == "conv-1"
 
 
@@ -151,7 +154,7 @@ class TestHeadlessCitations:
         from docsgpt.prompts.composer import compose_preset
 
         seen = _run(
-            monkeypatch, "classic", [_source("s1")], prompt_text=compose_preset("default")
+            monkeypatch, "classic", [_source(SOURCE_1)], prompt_text=compose_preset("default")
         )
         kwargs = seen["agent_kwargs"]
         assert "## Citations" in kwargs["prompt"]
@@ -164,7 +167,7 @@ class TestHeadlessCitations:
         seen = _run(
             monkeypatch,
             "classic",
-            [_source("s1")],
+            [_source(SOURCE_1)],
             prompt_id="custom-1",
             prompt_text="You are Vicky, a terse support assistant.",
         )
@@ -175,7 +178,7 @@ class TestHeadlessCitations:
 
     def test_a_template_prompt_gets_nothing_added(self, monkeypatch):
         seen = _run(
-            monkeypatch, "classic", [_source("s1")], prompt_text="Today is {{ system.date }}."
+            monkeypatch, "classic", [_source(SOURCE_1)], prompt_text="Today is {{ system.date }}."
         )
         kwargs = seen["agent_kwargs"]
         assert "## Citations" not in kwargs["prompt"]
@@ -185,7 +188,7 @@ class TestHeadlessCitations:
         seen = _run(
             monkeypatch,
             "agentic",
-            [_source("s1", "agentic_tool")],
+            [_source(SOURCE_1, "agentic_tool")],
             prompt_text="Acme.\n\n{{ source.citation_rules }}",
         )
         kwargs = seen["agent_kwargs"]
@@ -202,11 +205,11 @@ class TestHeadlessSearchOutcome:
 
         retriever = MagicMock(name="retriever")
         retriever.search.return_value = []
-        retriever.last_outcome = SearchOutcome.of(["s1", "s2"], ["s2"])
+        retriever.last_outcome = SearchOutcome.of([SOURCE_1, SOURCE_2], [SOURCE_2])
 
-        seen = _run(monkeypatch, "classic", [_source("s1"), _source("s2")], retriever=retriever)
+        seen = _run(monkeypatch, "classic", [_source(SOURCE_1), _source(SOURCE_2)], retriever=retriever)
 
-        assert seen["agent_kwargs"]["search_outcome"] == SearchOutcome(("s1", "s2"), ("s2",))
+        assert seen["agent_kwargs"]["search_outcome"] == SearchOutcome((SOURCE_1, SOURCE_2), (SOURCE_2,))
 
     def test_a_retrieval_that_raises_fails_every_prefetched_source(self, monkeypatch):
         from docsgpt.retriever.base import SearchOutcome
@@ -215,12 +218,12 @@ class TestHeadlessSearchOutcome:
         retriever.search.side_effect = RuntimeError("no embeddings worker answered")
 
         seen = _run(
-            monkeypatch, "agentic", [_source("s1"), _source("s2", "agentic_tool")], retriever=retriever
+            monkeypatch, "agentic", [_source(SOURCE_1), _source(SOURCE_2, "agentic_tool")], retriever=retriever
         )
 
-        assert seen["agent_kwargs"]["search_outcome"] == SearchOutcome(("s1",), ("s1",))
+        assert seen["agent_kwargs"]["search_outcome"] == SearchOutcome((SOURCE_1,), (SOURCE_1,))
 
     def test_no_prefetch_hands_over_no_outcome(self, monkeypatch):
-        seen = _run(monkeypatch, "agentic", [_source("s1")])
+        seen = _run(monkeypatch, "agentic", [_source(SOURCE_1)])
 
         assert seen["agent_kwargs"]["search_outcome"] is None

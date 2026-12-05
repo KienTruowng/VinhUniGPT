@@ -32,7 +32,7 @@ describe('promptCheckText', () => {
     const text = promptCheckText(i18n.t, { code: 'citations_missing' });
     await act(async () => root.render(<p>{text}</p>));
     expect(container.textContent).toBe(
-      "It doesn't use {{ source.citation_rules }}, so VinhGPT's [1], [2] citation rules aren't in the prompt",
+      "It doesn't use {{ source.citation_rules }}, so VinhUniGPT's [1], [2] citation rules aren't in the prompt",
     );
     const code = container.querySelector('code')!;
     expect(code.textContent).toBe('{{ source.citation_rules }}');

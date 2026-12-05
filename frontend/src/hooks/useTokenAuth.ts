@@ -110,7 +110,7 @@ function redirectToOidcLogin() {
 export default function useAuth() {
   const dispatch = useDispatch();
   const token = useSelector(selectToken);
-  const [authType, setAuthType] = useState(null);
+  const [authType, setAuthType] = useState<string | null>(null);
   const [showTokenModal, setShowTokenModal] = useState(false);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [oidcFailed, setOidcFailed] = useState(false);
@@ -218,6 +218,17 @@ export default function useAuth() {
 
         if (resolvedAuthType === 'oidc') {
           await handleOidcAuth();
+        } else if (resolvedAuthType === 'local') {
+          if (
+            token &&
+            (decodeJwtPayload(token)?.aud !== 'vinhgpt-local' ||
+              getJwtRemainingMs(token) === null ||
+              isJwtExpired(token, 0))
+          ) {
+            localStorage.removeItem('authToken');
+            dispatch(setToken(null));
+          }
+          setIsAuthLoading(false);
         } else if (resolvedAuthType === 'session_jwt' && !token) {
           await generateNewToken();
         } else if (resolvedAuthType === 'simple_jwt' && !token) {
@@ -233,6 +244,19 @@ export default function useAuth() {
     };
     initializeAuth();
   }, [token, authType]);
+
+  useEffect(() => {
+    if (authType !== 'local' || !token) return;
+    const remaining = getJwtRemainingMs(token);
+    if (remaining === null || remaining <= 0) return;
+    const timer = setTimeout(() => {
+      if (localStorage.getItem('authToken') === token) {
+        localStorage.removeItem('authToken');
+      }
+      window.location.reload();
+    }, remaining);
+    return () => clearTimeout(timer);
+  }, [authType, token]);
 
   useEffect(() => {
     // Silent session renewal: refresh the OIDC session JWT shortly before
@@ -374,7 +398,16 @@ export default function useAuth() {
     redirectToOidcLogin();
   };
 
-  const logout = () => {
+  const logout = async () => {
+    if (authType === 'local') {
+      const response = await userService.localSignOut(token);
+      if (!response.ok && response.status !== 401) {
+        throw new Error('local_logout_failed');
+      }
+      localStorage.removeItem('authToken');
+      window.location.reload();
+      return;
+    }
     localStorage.removeItem('authToken');
     sessionStorage.removeItem(OIDC_ATTEMPT_KEY);
     sessionStorage.removeItem(OIDC_RETURN_TO_KEY);
@@ -386,11 +419,13 @@ export default function useAuth() {
     });
   };
 
-  const oidcClaims =
-    authType === 'oidc' && token ? decodeJwtPayload(token) : null;
-  const userEmail = claimString(oidcClaims?.email);
-  const userName = claimString(oidcClaims?.name);
-  const userPicture = claimString(oidcClaims?.picture);
+  const profileClaims =
+    (authType === 'oidc' || authType === 'local') && token
+      ? decodeJwtPayload(token)
+      : null;
+  const userEmail = claimString(profileClaims?.email);
+  const userName = claimString(profileClaims?.name);
+  const userPicture = claimString(profileClaims?.picture);
 
   return {
     authType,

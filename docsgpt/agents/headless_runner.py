@@ -380,6 +380,7 @@ def _run_agent_headless(
         get_provider_from_model_id,
         validate_model_id,
     )
+    from docsgpt.security.vinhgpt_retrieval_guard import resolve_reader, restrict_sources
     from docsgpt.utils import calculate_doc_token_budget
 
     # Read twice (the executor and a pause's run context), so a one-pass iterable is listed once.
@@ -407,12 +408,24 @@ def _run_agent_headless(
     if sources_row["source_id"] or sources_row.get("extra_source_ids") or sources_row.get("knowledge_folder_ids"):
         with db_readonly() as conn:
             primary, source_docs = authorized_agent_sources(conn, sources_row)
+            outside = external_caller or public_link_caller or endpoint == "webhook"
+            guarded, _ = restrict_sources(
+                conn, resolve_reader(external=outside),
+                {"active_docs": [str(doc["id"]) for doc in source_docs]}, [],
+                legacy_agent_scope=True,
+            )
+            allowed = set(guarded["active_docs"])
+            if tool_resume and len(allowed) != len(source_docs):
+                raise PermissionError("Quyền truy cập tài liệu đã thay đổi. Hãy bắt đầu lượt chạy mới.")
+            source_docs = [doc for doc in source_docs if str(doc["id"]) in allowed]
+            if primary and str(primary["id"]) not in allowed:
+                primary = None
             if agent_type in WIKI_AGENT_TYPES and source_docs:
                 wiki_config = _wiki_config(
                     conn,
                     source_docs,
                     decoded_token,
-                    outside_caller=external_caller or public_link_caller or endpoint == "webhook",
+                    outside_caller=outside,
                 )
     if primary:
         retriever_kind = primary.get("retriever") or retriever_kind

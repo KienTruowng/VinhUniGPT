@@ -59,7 +59,7 @@ KIND_HEADINGS: Dict[str, str] = {
 }
 
 #: The push title when there is neither a known kind nor a title.
-FALLBACK_TITLE = "VinhGPT"
+FALLBACK_TITLE = "VinhUniGPT"
 
 # The wake title names the job for the model ("run_code finished (job <uuid>)");
 # the user needs no id.

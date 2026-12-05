@@ -474,8 +474,8 @@ export default function TestRetrievalModal({
               }
             >
               {STRICTNESS.filter(
-  (s) => !decision.bge || s === 'off' || s === 'reorder',
-).map((s) => (
+                (s) => !decision.bge || s === 'off' || s === 'reorder',
+              ).map((s) => (
                 <ToggleGroupItem key={s} value={s}>
                   {s === 'off' || s === 'reorder'
                     ? t(

@@ -200,6 +200,14 @@ def creation_workspace(user: str) -> tuple[Optional[Workspace], Optional[Respons
         tuple: ``(workspace, None)``, or ``(None, refusal)``: 404 ``workspace_not_found``,
         403 ``workspace_role_required``.
     """
+    from docsgpt.security.vinhgpt_authorization import university_mode
+    from docsgpt.storage.db.repositories.vinhgpt_acl import VinhGPTACLRepository
+
+    if university_mode():
+        with db_readonly() as conn:
+            role = VinhGPTACLRepository(conn).get_role(user)
+        if role not in {"staff", "admin"}:
+            return None, error_response("Tài khoản không có quyền tải tài liệu.", 403, code="university_role_required")
     try:
         workspace = request_workspace(user)
         require_workspace_role(workspace, "editor")

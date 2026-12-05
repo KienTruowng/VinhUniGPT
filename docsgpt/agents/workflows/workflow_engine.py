@@ -2836,6 +2836,21 @@ class WorkflowEngine:
         sources: list = []
         try:
             sources = source_ids() if source_ids is not None else self._node_source_ids(node_config)
+
+            # VinhGPT: authorize the actual workflow reader.
+            from docsgpt.security.vinhgpt_retrieval_guard import (
+                guard_retrieval,
+                resolve_reader,
+            )
+
+            guarded_source, _ = guard_retrieval(
+                resolve_reader(),
+                {"active_docs": sources},
+                [],
+                legacy_agent_scope=True,
+            )
+            sources = guarded_source.get("active_docs") or []
+
             if not sources:
                 # Nothing left to search: no outcome, so the node isn't told it searched.
                 return []

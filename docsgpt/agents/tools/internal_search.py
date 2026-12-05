@@ -167,7 +167,39 @@ class InternalSearchTool(Tool):
 
         return self._directory_structure
 
+    def _enforce_vinhgpt_acl(self):
+        """Reauthorize sources for the actual reader before tool execution."""
+        from docsgpt.security.vinhgpt_retrieval_guard import (
+            guard_retrieval,
+            resolve_reader,
+        )
+
+        # No fallback to the agent owner's token.
+        reader = resolve_reader()
+
+        source, entries = guard_retrieval(
+            reader,
+            self.config.get("source", {}),
+            self.config.get("sources", []),
+            legacy_agent_scope=True,
+        )
+
+        self.config = {
+            **self.config,
+            "source": source,
+            "sources": entries,
+        }
+
+        # Do not reuse retrieval state after an authorization check.
+        self._retriever = None
+        self._directory_structure = None
+        self._dir_structure_loaded = False
+
+        return bool(source.get("active_docs"))
+
     def execute_action(self, action_name: str, **kwargs):
+        if not self._enforce_vinhgpt_acl():
+            return "Không có nguồn tài liệu được phép truy cập."
         if action_name == "search":
             return self._execute_search(**kwargs)
         elif action_name == "list_files":

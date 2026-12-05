@@ -7,6 +7,7 @@ escalation. ``resolve_roles`` always rebuilds the set from scratch.
 
 Policy (see ``rbac-spec.md``):
 - Persisted RBAC (``user_roles``) applies only under ``AUTH_TYPE=oidc``.
+- Valid local sessions use the university role to grant platform administration.
 - ``AUTH_TYPE=None`` (no-auth self-host) grants admin only when
   ``LOCAL_MODE_ADMIN`` is enabled (default off).
 - ``simple_jwt`` / ``session_jwt`` can never be admin (shared/throwaway ``sub``).
@@ -22,6 +23,7 @@ from flask import jsonify, make_response, request
 
 from docsgpt.core.settings import settings
 from docsgpt.storage.db.repositories.user_roles import UserRolesRepository
+from docsgpt.storage.db.repositories.vinhgpt_acl import VinhGPTACLRepository
 from docsgpt.storage.db.session import db_readonly
 
 logger = logging.getLogger(__name__)
@@ -41,7 +43,14 @@ def resolve_roles(token: dict | None) -> list[str]:
         return [ROLE_USER]
     roles = {ROLE_USER}
     sub = token.get("sub")
-    if settings.AUTH_TYPE == "oidc":
+    if settings.AUTH_TYPE == "local" and token.get("local_session_id") and sub:
+        try:
+            with db_readonly() as conn:
+                if VinhGPTACLRepository(conn).get_role(sub) == "admin":
+                    roles.add(ROLE_ADMIN)
+        except Exception:
+            logger.exception("Local administration role lookup failed")
+    elif settings.AUTH_TYPE == "oidc":
         if sub:
             try:
                 with db_readonly() as conn:

@@ -224,6 +224,49 @@ OIDC_ADMIN_GROUPS=platform-admins
 
 Members of the listed groups are granted admin; the mapping is re-evaluated at every login **and** every [silent renewal](#silent-session-renewal), so removing a user from the admin group revokes their admin at the next renewal (exactly like the sign-in allowlist). It is independent of `OIDC_ALLOWED_GROUPS`, and leaving it unset never mass-revokes admin. On a fresh deployment, bootstrap the first admin with this mapping or with the `docsgpt grant-admin` command (see [Bootstrapping the first admin](/Deploying/Access-Control#bootstrapping-the-first-admin)). For the full roles, teams, and admin-dashboard model see [Access Control, Roles & Teams](/Deploying/Access-Control).
 
+## VinhUniGPT university roles
+
+A VinhUniGPT deployment can use the same OIDC login flow while keeping its
+university roles separate from DocsGPT's platform RBAC. The OIDC provider
+configured by `OIDC_ISSUER` must be the university identity provider (or an
+IdP federation that asserts the university's verified groups).
+
+Configure the group mappings in `.env`:
+
+```dotenv
+AUTH_TYPE=oidc
+VINHGPT_OIDC_ROLE_SYNC_ENABLED=true
+VINHGPT_OIDC_STUDENT_GROUPS=students
+VINHGPT_OIDC_STAFF_GROUPS=lecturers,faculty
+VINHGPT_OIDC_ADMIN_GROUPS=university-it-admins
+```
+
+The mappings use the claim named by `OIDC_GROUPS_CLAIM` (default `groups`).
+When a user matches more than one mapping, the precedence is **admin**, then
+**staff**, then **student**. A successfully authenticated user with no mapped
+group receives the least-privileged `student` role. If the groups claim is
+absent entirely, an existing assignment is preserved and only a user with no
+university role receives the default student role.
+
+`VINHGPT_OIDC_ADMIN_GROUPS` grants the **VinhUniGPT university admin** role.
+It does not grant the DocsGPT platform `admin` role. That separate role is
+controlled only by `OIDC_ADMIN_GROUPS`. Keep the two settings distinct.
+
+University roles are stored in `vinhgpt_user_roles`, independently from
+DocsGPT's `user_roles`. Existing role rows are preserved as manual assignments
+by the role-provenance migration. Manual assignments always take precedence
+over OIDC group mappings. A university admin can make a manual assignment
+through `PUT /api/vinhgpt/admin/users/<user_id>/role`; this requires an
+authenticated VinhUniGPT admin and accepts `student`, `staff`, or `admin`.
+The last university admin cannot demote themself or another admin until a
+second university admin exists.
+
+On login and on refreshes that carry a fresh ID token, group-derived
+university roles are reconciled. A database failure during role provisioning
+blocks the login/refresh rather than issuing a session without a persisted
+university role. Source-level document access remains enforced separately by
+VinhUniGPT ACL and DocsGPT's existing resource permissions.
+
 ## Silent session renewal
 
 The DocsGPT session JWT lives for `OIDC_SESSION_LIFETIME_SECONDS` (default 8 hours). Sessions renew without user-visible interruptions, in one of two ways:

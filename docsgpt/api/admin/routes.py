@@ -29,6 +29,8 @@ from docsgpt.storage.db.repositories.personal_access_tokens import (
 from docsgpt.storage.db.repositories.token_usage import TokenUsageRepository
 from docsgpt.storage.db.repositories.user_roles import UserRolesRepository
 from docsgpt.storage.db.repositories.users import UsersRepository
+from docsgpt.storage.db.repositories.vinhgpt_local_auth import LocalAuthRepository
+from docsgpt.core.settings import settings
 from docsgpt.storage.db.session import db_readonly, db_session
 from docsgpt.workspaces.principal import is_principal_id
 
@@ -217,6 +219,8 @@ class AdminUserResource(Resource):
             if not_a_person(user_id, user):
                 return not_a_person_response()
             updated = UsersRepository(conn).set_active(str(user["id"]), active)
+            if not active and settings.AUTH_TYPE == "local":
+                LocalAuthRepository(conn).revoke(user_id)
             AuthEventsRepository(conn).insert(
                 user_id,
                 "admin_user_activated" if active else "admin_user_deactivated",

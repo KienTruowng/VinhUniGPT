@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { LoadingState } from '@/components/ui/loading-state';
 import StatCard from '@/components/StatCard';
 import { LoadError, fmtNumber } from './AdminUI';
+import { decodeJwtPayload } from '../utils/jwtUtils';
+import UniversityOverview from './UniversityOverview';
 
 function Section({
   title,
@@ -27,6 +29,13 @@ function Section({
 
 export default function Overview() {
   const token = useSelector(selectToken);
+  if (token && decodeJwtPayload(token)?.aud === 'vinhgpt-local') {
+    return <UniversityOverview token={token} />;
+  }
+  return <PlatformOverview token={token} />;
+}
+
+function PlatformOverview({ token }: { token: string | null }) {
   const [data, setData] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);

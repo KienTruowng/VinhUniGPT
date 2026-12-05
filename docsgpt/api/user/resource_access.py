@@ -884,6 +884,14 @@ def require(
     ra = resolve(conn, resource_type, resource_id, user_id)
     if ra is None:
         raise AccessDenied(404, f"{resource_type.capitalize()} not found")
+    if resource_type == "source":
+        from docsgpt.security.vinhgpt_authorization import source_policy
+
+        visible, allowed = source_policy(conn, user_id, ra.resource_id, ra.owner_id, action)
+        if not visible:
+            raise AccessDenied(404, "Không tìm thấy tài liệu.")
+        if not allowed:
+            raise AccessDenied(403, "Vai trò hiện tại không được phép thay đổi tài liệu.")
     if not ra.can(action):
         raise AccessDenied(403, "Your access to this item doesn't allow that")
     return ra

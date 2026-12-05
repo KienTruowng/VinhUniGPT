@@ -1,8 +1,10 @@
 """Current-principal endpoint.
 
-``GET /api/user/me`` returns the caller's user id and resolved roles, sourced
-only from ``request.decoded_token`` (already populated and role-resolved by the
-auth chokepoint in ``app.py``). Auth-mode-agnostic. ``email``/``name``/
+``GET /api/user/me`` returns the caller's user id and DocsGPT roles, plus
+the separate database-authoritative ``university_role`` for VinhUniGPT.
+Identity and platform roles are sourced from ``request.decoded_token`` (already
+populated by the auth chokepoint in ``app.py``); the university role is read
+from its own repository. Auth-mode-agnostic. ``email``/``name``/
 ``picture`` are OIDC-only and optional — they are echoed from the token and are
 never present for ``simple_jwt``/``session_jwt``/no-auth modes.
 
@@ -48,6 +50,7 @@ from docsgpt.storage.db import model_defaults
 from docsgpt.storage.db.base_repository import looks_like_uuid
 from docsgpt.storage.db.repositories.token_usage import TokenUsageRepository
 from docsgpt.storage.db.repositories.users import UsersRepository
+from docsgpt.storage.db.repositories.vinhgpt_acl import VinhGPTACLRepository
 from docsgpt.storage.db.session import db_readonly, db_session
 
 logger = logging.getLogger(__name__)
@@ -62,11 +65,21 @@ class MeResource(Resource):
         decoded_token = getattr(request, "decoded_token", None)
         if not decoded_token:
             return make_response(jsonify({"success": False}), 401)
+        user_id = decoded_token.get("sub")
         body = {
             "success": True,
-            "user_id": decoded_token.get("sub"),
+            "user_id": user_id,
             "roles": decoded_token.get("roles") or ["user"],
         }
+        # University role is DB-authoritative and intentionally separate from
+        # DocsGPT's platform ``roles`` array. It is informational here; every
+        # protected VinhUniGPT operation checks the database again.
+        try:
+            with db_readonly() as conn:
+                body["university_role"] = VinhGPTACLRepository(conn).get_role(user_id)
+        except Exception:
+            logger.exception("Could not resolve VinhUniGPT role for /api/user/me")
+            body["university_role"] = None
         for field in ("email", "name", "picture"):
             value = decoded_token.get(field)
             if value:

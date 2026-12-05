@@ -119,6 +119,11 @@ describe('eventTone', () => {
     expect(eventTone('role_granted')).toBe('default');
   });
 
+  it('labels VinhUniGPT university role changes separately from platform admin grants', () => {
+    expect(eventLabel('vinhgpt_role_granted')).toBe('University role granted');
+    expect(eventLabel('vinhgpt_role_changed')).toBe('University role changed');
+  });
+
   it('leaves routine events muted', () => {
     expect(eventTone('oidc_login')).toBe('neutral');
     expect(eventTone('anything_else')).toBe('neutral');

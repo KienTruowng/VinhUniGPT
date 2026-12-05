@@ -26,12 +26,14 @@ from docsgpt.api.oidc import denylist, provider
 from docsgpt.auth import handle_auth
 from docsgpt.cache import get_redis_instance
 from docsgpt.core.settings import settings
+from docsgpt.security.vinhgpt_oidc import resolve_vinhgpt_oidc_role
 from docsgpt.storage.db.repositories.auth_events import (
     SYSTEM_ACTOR_OIDC,
     AuthEventsRepository,
 )
 from docsgpt.storage.db.repositories.user_roles import UserRolesRepository
 from docsgpt.storage.db.repositories.users import UsersRepository
+from docsgpt.storage.db.repositories.vinhgpt_acl import VinhGPTACLRepository
 from docsgpt.storage.db.session import db_readonly, db_session
 from docsgpt.workspaces.principal import is_principal_id
 
@@ -106,6 +108,78 @@ def _admin_groups() -> list[str]:
     return [group.strip() for group in raw.split(",") if group.strip()]
 
 
+def _vinhgpt_role_groups_configured() -> bool:
+    return bool(
+        settings.VINHGPT_OIDC_ROLE_SYNC_ENABLED
+        and (
+            settings.VINHGPT_OIDC_STUDENT_GROUPS
+            or settings.VINHGPT_OIDC_STAFF_GROUPS
+            or settings.VINHGPT_OIDC_ADMIN_GROUPS
+        )
+    )
+
+
+def _reconcile_vinhgpt_role(user_id: str, groups: list[str] | None) -> bool:
+    """Provision the university role, preserving manual grants and least privilege.
+
+    A missing groups claim only creates the default student role for a new
+    account; it never demotes an existing OIDC-mapped role. An asserted claim
+    is authoritative and re-evaluates the group mapping at login/refresh.
+    Database failure returns False so no new session is issued without a
+    persisted university role.
+    """
+    if not settings.VINHGPT_OIDC_ROLE_SYNC_ENABLED:
+        return True
+
+    try:
+        with db_session() as conn:
+            repo = VinhGPTACLRepository(conn)
+            if groups is None:
+                changed = repo.ensure_oidc_default_role(user_id, "student")
+                grant_source = "oidc_default"
+                change = "granted" if changed else None
+            else:
+                mapped = resolve_vinhgpt_oidc_role(
+                    groups,
+                    student_groups=settings.VINHGPT_OIDC_STUDENT_GROUPS,
+                    staff_groups=settings.VINHGPT_OIDC_STAFF_GROUPS,
+                    admin_groups=settings.VINHGPT_OIDC_ADMIN_GROUPS,
+                )
+                if mapped is None:
+                    raise RuntimeError("OIDC group mapping unexpectedly unresolved")
+                role, grant_source = mapped
+                change = repo.reconcile_oidc_role(
+                    user_id,
+                    role,
+                    grant_source=grant_source,
+                )
+
+            # Manual roles intentionally win; confirm an effective role exists
+            # before allowing the callback/refresh to mint another session.
+            effective_role = repo.get_role(user_id)
+            if effective_role not in {"student", "staff", "admin"}:
+                raise RuntimeError("VinhUniGPT role was not persisted")
+
+            if change:
+                AuthEventsRepository(conn).insert(
+                    user_id,
+                    "vinhgpt_role_granted" if change == "granted" else "vinhgpt_role_changed",
+                    ip=request.remote_addr,
+                    user_agent=request.headers.get("User-Agent"),
+                    metadata={
+                        "role": effective_role,
+                        "source": grant_source,
+                        "groups_present": groups is not None,
+                    },
+                    actor_id=SYSTEM_ACTOR_OIDC,
+                    target_id=user_id,
+                )
+        return True
+    except Exception:
+        logger.error("VinhUniGPT OIDC role reconciliation failed for %s", user_id, exc_info=True)
+        return False
+
+
 def _reconcile_oidc_admin(user_id: str, groups: list[str] | None) -> None:
     """Sync the OIDC-group-derived admin grant for ``user_id``; best-effort, never raises.
 
@@ -157,23 +231,39 @@ def _effective_claims(tokens: dict, claims: dict) -> dict:
     """Merge userinfo into the id_token claims when required claims are missing."""
     effective = dict(claims)
     need_user_id = not effective.get(settings.OIDC_USER_ID_CLAIM)
-    # Fetch userinfo to backfill groups when EITHER a login allowlist or an admin
-    # mapping is configured — many IdPs (Okta/Auth0/Azure AD) only expose groups
-    # via userinfo, and without this the admin reconcile would see no groups.
+    # Fetch userinfo to backfill groups when a login allowlist, platform-admin
+    # mapping, or VinhUniGPT university-role mapping is configured. Many IdPs
+    # expose groups only through userinfo.
     need_groups = (
-        bool(_allowed_groups()) or bool(_admin_groups())
+        bool(_allowed_groups())
+        or bool(_admin_groups())
+        or _vinhgpt_role_groups_configured()
     ) and settings.OIDC_GROUPS_CLAIM not in effective
-    if not (need_user_id or need_groups) or not tokens.get("access_token"):
+    if not (need_user_id or need_groups):
+        return effective
+    if not tokens.get("access_token"):
+        if (
+            _vinhgpt_role_groups_configured()
+            and settings.OIDC_GROUPS_CLAIM not in effective
+        ):
+            raise provider.OIDCError("configured VinhUniGPT group claim is missing")
         return effective
     try:
         userinfo = provider.fetch_userinfo(tokens["access_token"])
     except provider.OIDCError:
+        if _vinhgpt_role_groups_configured():
+            raise
         logger.warning("OIDC userinfo fetch failed; continuing with id_token claims", exc_info=True)
         return effective
     if userinfo.get("sub") != claims.get("sub"):
         raise provider.OIDCError("userinfo sub does not match id_token sub")
     for key, value in userinfo.items():
         effective.setdefault(key, value)
+    if (
+        _vinhgpt_role_groups_configured()
+        and settings.OIDC_GROUPS_CLAIM not in effective
+    ):
+        raise provider.OIDCError("configured VinhUniGPT group claim is missing")
     return effective
 
 
@@ -388,6 +478,11 @@ def oidc_callback():
     # None when the claim is absent entirely so a missing claim never revokes.
     groups_present = settings.OIDC_GROUPS_CLAIM in effective
     _reconcile_oidc_admin(user_id, groups if groups_present else None)
+    if not _reconcile_vinhgpt_role(
+        user_id,
+        groups if groups_present else None,
+    ):
+        return _frontend_redirect("oidc_error=auth_failed")
 
     # No need to lift prior revocations here: the denylist keys on a revocation
     # timestamp and the session minted below carries a newer ``iat``, so it is
@@ -562,6 +657,11 @@ def oidc_refresh():
         # None when the claim is absent so a missing claim never revokes admin.
         groups_present = settings.OIDC_GROUPS_CLAIM in effective
         _reconcile_oidc_admin(identity["sub"], groups if groups_present else None)
+        if not _reconcile_vinhgpt_role(
+            identity["sub"],
+            groups if groups_present else None,
+        ):
+            return make_response(jsonify({"error": "role_sync_unavailable"}), 503)
 
     # Re-check revocation right before minting, against the (possibly remapped)
     # identity but with the ORIGINAL session's iat: a back-channel logout or

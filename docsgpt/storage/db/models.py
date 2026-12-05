@@ -2098,3 +2098,89 @@ push_subscriptions_table = Table(
 )
 
 Index("push_subscriptions_user_idx", push_subscriptions_table.c.user_id)
+
+
+# --- VinhGPT University Access Control -----------------------------
+
+vinhgpt_user_roles_table = Table(
+    "vinhgpt_user_roles",
+    metadata,
+    Column(
+        "user_id",
+        Text,
+        ForeignKey("users.user_id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    Column("role", Text, nullable=False),
+    Column("grant_source", Text, nullable=False, server_default="manual"),
+    Column(
+        "updated_at",
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    ),
+    CheckConstraint(
+        "role IN ('student', 'staff', 'admin')",
+        name="vinhgpt_user_roles_role_check",
+    ),
+    CheckConstraint(
+        "grant_source IN ('manual', 'oidc_group', 'oidc_default')",
+        name="vinhgpt_user_roles_grant_source_check",
+    ),
+)
+
+Index(
+    "vinhgpt_user_roles_role_idx",
+    vinhgpt_user_roles_table.c.role,
+)
+
+vinhgpt_source_acl_table = Table(
+    "vinhgpt_source_acl",
+    metadata,
+    Column(
+        "source_id",
+        UUID(as_uuid=True),
+        ForeignKey("sources.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    Column("access_level", Text, nullable=False),
+    Column(
+        "updated_at",
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    ),
+    CheckConstraint(
+        "access_level IN ('public', 'staff_only', 'admin_only')",
+        name="vinhgpt_source_acl_access_level_check",
+    ),
+)
+
+Index(
+    "vinhgpt_source_acl_level_idx",
+    vinhgpt_source_acl_table.c.access_level,
+)
+
+vinhgpt_local_accounts_table = Table(
+    "vinhgpt_local_accounts",
+    metadata,
+    Column("user_id", Text, ForeignKey("users.user_id", ondelete="CASCADE"), primary_key=True),
+    Column("username", Text, nullable=False),
+    Column("password_hash", Text, nullable=False),
+    Column("is_demo", Boolean, nullable=False, server_default=text("false")),
+    UniqueConstraint("username", name="vinhgpt_local_accounts_username_key"),
+    CheckConstraint(
+        "username ~ '^[a-z0-9][a-z0-9_.-]{2,63}$'",
+        name="vinhgpt_local_accounts_username_check",
+    ),
+)
+
+vinhgpt_local_sessions_table = Table(
+    "vinhgpt_local_sessions",
+    metadata,
+    Column("id", UUID(as_uuid=True), primary_key=True),
+    Column("user_id", Text, ForeignKey("vinhgpt_local_accounts.user_id", ondelete="CASCADE"), nullable=False),
+    Column("expires_at", DateTime(timezone=True), nullable=False),
+)
+
+Index("vinhgpt_local_sessions_user_idx", vinhgpt_local_sessions_table.c.user_id)

@@ -2,6 +2,9 @@ const endpoints = {
   USER: {
     CONFIG: '/api/config',
     ME: '/api/user/me',
+    LOCAL_LOGIN: '/api/auth/local/login',
+    LOCAL_LOGOUT: '/api/auth/local/logout',
+    LOCAL_PASSWORD: '/api/auth/local/password',
     QUOTA: '/api/user/quota',
     PREFERENCES: '/api/user/preferences',
     NEW_TOKEN: '/api/generate_token',

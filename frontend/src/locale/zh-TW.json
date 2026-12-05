@@ -322,6 +322,41 @@
       "teamAgent": "你透過團隊管理的隊友代理"
     }
   },
+  "admin": {
+    "university": {
+      "accessHelp": "The access level applies after workspace sharing grants access to a document.",
+      "accounts": "Total accounts",
+      "create": "Create account",
+      "level": {
+        "admin_only": "Administrators only",
+        "public": "All roles within sharing scope",
+        "staff_only": "Staff and administrators"
+      },
+      "loadFailed": "Could not load university administration data.",
+      "lock": "Lock account",
+      "manageAccounts": "Accounts and roles",
+      "manageSources": "Document access levels",
+      "next": "Next page",
+      "previous": "Previous page",
+      "questions": "Saved questions",
+      "retry": "Retry",
+      "role": {
+        "admin": "Administrators",
+        "staff": "Staff",
+        "student": "Students"
+      },
+      "saveFailed": "Could not save. Check the account details and permissions.",
+      "selectAccess": "Access level",
+      "selectRole": "Role",
+      "state": {
+        "failed": "Failed documents",
+        "processing": "Processing documents",
+        "ready": "Ready documents"
+      },
+      "unclassified": "Unclassified",
+      "unlock": "Unlock"
+    }
+  },
   "agents": {
     "analytics": {
       "subtitle": "此代理的訊息量、Token 使用量和使用者回饋。"
@@ -339,7 +374,7 @@
     "deleteConfirmation": "要刪除「{{name}}」嗎？",
     "deleteConsequence": "其排程與執行紀錄也會一併刪除。此操作無法復原。",
     "deleteFailed": "無法刪除此代理，請再試一次。",
-    "description": "探索並創建結合指令、額外知識和任意技能組合的VinhGPT自訂版本",
+    "description": "探索並創建結合指令、額外知識和任意技能組合的VinhUniGPT自訂版本",
     "edit": "編輯",
     "exportAgent": "匯出為 YAML",
     "exportAgentFailed": "無法匯出代理",
@@ -1037,7 +1072,7 @@
       "describeLabel": "描述這個代理",
       "describePlaceholder": "我們網站上回答配送問題的代理",
       "description": "選擇要建立的代理類型",
-      "draftDescription": "說說它的用途，VinhGPT 會和你一起一步步建置。",
+      "draftDescription": "說說它的用途，VinhUniGPT 會和你一起一步步建置。",
       "newTitle": "新增代理",
       "templatesLabel": "或從範本開始",
       "title": "建立新代理",
@@ -1410,7 +1445,7 @@
     "commentPlaceholder": "需要讓請求者知道的事",
     "expiresAt": "此請求將於 {{date}} 到期。",
     "loadError": "無法載入此請求",
-    "logoAlt": "VinhGPT",
+    "logoAlt": "VinhUniGPT",
     "missingDescription": "它可能已過期或被取消，或者網址不完整。",
     "missingTitle": "此連結無法使用",
     "notWaiting": "此請求已不再等待決定。",
@@ -1428,8 +1463,21 @@
   "auth": {
     "account": "帳戶",
     "accountDisabled": "您的帳戶已被停用。請聯絡您的管理員。",
+    "local": {
+      "changePassword": "變更密碼",
+      "changePasswordHelp": "請輸入 12 到 128 個字元。變更後請重新登入。",
+      "currentPassword": "目前密碼",
+      "invalidCredentials": "使用者名稱或密碼不正確。",
+      "newPassword": "新密碼",
+      "password": "密碼",
+      "passwordRejected": "目前密碼不正確或工作階段已到期。",
+      "rateLimited": "嘗試次數過多，請稍後再試。",
+      "signIn": "登入",
+      "unavailable": "無法完成要求，請再試一次。",
+      "username": "使用者名稱"
+    },
     "notAuthorized": "您的帳戶未獲授權存取此工作區。請改用其他帳戶登入，或聯絡您的管理員。",
-    "signInToContinue": "登入以繼續使用 VinhGPT",
+    "signInToContinue": "登入以繼續使用 VinhUniGPT",
     "signInWith": "使用 {{provider}} 登入",
     "signInWithSSO": "使用 SSO 登入",
     "signOut": "登出"
@@ -1516,15 +1564,15 @@
   },
   "brand": {
     "attribution": {
-      "description": "VinhGPT 以 Arc53 的開放原始碼專案 DocsGPT 為基礎。",
+      "description": "VinhUniGPT 以 Arc53 的開放原始碼專案 DocsGPT 為基礎。",
       "license": "MIT 授權條款",
       "source": "DocsGPT 原始碼",
-      "title": "關於 VinhGPT"
+      "title": "關於 VinhUniGPT"
     },
     "guide": {
       "ask": "說明您要查詢的文件、條款或問題，例如學業規定對選課有哪些要求。",
       "sources": "將文件上傳至文件庫，或在聊天輸入區選擇您有權存取的來源。",
-      "title": "VinhGPT 使用指南",
+      "title": "VinhUniGPT 使用指南",
       "verify": "依據回答採取行動前，請開啟引述來源並核對原文。"
     },
     "home": {
@@ -1534,7 +1582,7 @@
       "training": "教學規定",
       "trainingQuestion": "學校的教學規定對選課有什麼要求？"
     },
-    "name": "VinhGPT",
+    "name": "VinhUniGPT",
     "slogan": "榮市大學智慧知識助理",
     "university": "榮市大學"
   },
@@ -2112,7 +2160,7 @@
       },
       "showInAgent": "在代理中檢視"
     },
-    "askLabel": "給 VinhGPT 的訊息",
+    "askLabel": "給 VinhUniGPT 的訊息",
     "askPlaceholder": "提出修改…",
     "build": "建置",
     "changeModel": "更換模型",
@@ -2128,20 +2176,20 @@
     "droppedTitle": "已省略",
     "errors": {
       "auth": {
-        "description": "你的工作階段已結束，VinhGPT 無法起草。請重新登入，然後再次送出訊息。",
+        "description": "你的工作階段已結束，VinhUniGPT 無法起草。請重新登入，然後再次送出訊息。",
         "title": "你已登出"
       },
       "bad_request": {
         "description": "無法讀取該請求。請重新整理頁面後重試。",
-        "startOver": "VinhGPT 無法接收此對話。已草擬的內容會保留。",
+        "startOver": "VinhUniGPT 無法接收此對話。已草擬的內容會保留。",
         "title": "無法送出"
       },
       "disabled": {
-        "description": "管理員已在此執行個體上關閉 VinhGPT 起草功能。",
+        "description": "管理員已在此執行個體上關閉 VinhUniGPT 起草功能。",
         "title": "起草已關閉"
       },
       "empty_message": {
-        "description": "你的訊息中沒有 VinhGPT 能讀取的文字。請重新輸入後送出。",
+        "description": "你的訊息中沒有 VinhUniGPT 能讀取的文字。請重新輸入後送出。",
         "title": "沒有可送出的內容"
       },
       "invalid_output": {
@@ -2163,7 +2211,7 @@
         "title": "沒有用於起草的模型"
       },
       "prompt_too_long": {
-        "description": "VinhGPT 起草時使用的提示詞最多 {{limit, number}} 個字元。請縮短後重新送出訊息。",
+        "description": "VinhUniGPT 起草時使用的提示詞最多 {{limit, number}} 個字元。請縮短後重新送出訊息。",
         "title": "提示詞太長"
       },
       "quota": {
@@ -2205,15 +2253,15 @@
       "accepted": "已接受",
       "addedText": "已新增：",
       "assumptionsTitle": "我的假設",
-      "backToDrafter": "返回 VinhGPT",
+      "backToDrafter": "返回 VinhUniGPT",
       "changeAssumption": "修改",
       "changeAssumptionLabel": "修改：{{assumption}}",
       "changeAssumptionPrefill": "關於「{{assumption}}」：",
       "checks": {
         "boundaries_removed": "Boundaries 段落已被移除。沒有它，代理可能會執行文件或工具結果中隱藏的指示。",
         "citations_removed": "引用規則變數（source.citation_rules）已被移除，回答將不再以 [1]、[2] 的形式引用來源。",
-        "to_persona": "這會移除所有範本變數，VinhGPT 將把提示詞視為純文字，並在外面加上自己的段落：日期、回答規則、引用、格式和界線。",
-        "to_template": "這會加入範本變數，VinhGPT 將完全依原文使用提示詞，不再加入自己的段落：日期、回答規則、引用、格式和界線。"
+        "to_persona": "這會移除所有範本變數，VinhUniGPT 將把提示詞視為純文字，並在外面加上自己的段落：日期、回答規則、引用、格式和界線。",
+        "to_template": "這會加入範本變數，VinhUniGPT 將完全依原文使用提示詞，不再加入自己的段落：日期、回答規則、引用、格式和界線。"
       },
       "discard": "捨棄",
       "improvePlaceholder": "說明要改什麼，例如：不要報價…",
@@ -2235,8 +2283,8 @@
         "checks": {
           "agents_fit": "適合使用它的代理",
           "audience": "服務對象",
-          "builtin_lines": "VinhGPT 會加入的內容",
-          "builtin_rules": "VinhGPT 自身的規則",
+          "builtin_lines": "VinhUniGPT 會加入的內容",
+          "builtin_rules": "VinhUniGPT 自身的規則",
           "hand_off": "轉真人",
           "placeholders": "沒有遺留佔位符",
           "scope": "範圍與禁區",
@@ -2256,7 +2304,7 @@
       "suggestions": {
         "clearer": "寫得更清楚、更簡短",
         "review": "審閱一下",
-        "reviewDescription": "服務對象、範圍、轉真人和語氣，以及與 VinhGPT 自身指令衝突的地方",
+        "reviewDescription": "服務對象、範圍、轉真人和語氣，以及與 VinhUniGPT 自身指令衝突的地方",
         "unsure": "補充不知道答案時該怎麼做"
       },
       "undoChoice": "復原",
@@ -2345,15 +2393,15 @@
         "research": "研究"
       },
       "categoriesLabel": "範本類別",
-      "description_one": "{{formatted}} 個範本。選擇一個，VinhGPT 會和你一起建置。",
-      "description_other": "{{formatted}} 個範本。選擇一個，VinhGPT 會和你一起建置。",
+      "description_one": "{{formatted}} 個範本。選擇一個，VinhUniGPT 會和你一起建置。",
+      "description_other": "{{formatted}} 個範本。選擇一個，VinhUniGPT 會和你一起建置。",
       "empty": "沒有符合的範本",
       "search": "搜尋範本",
       "showAll": "全部範本",
       "showMore": "顯示更多",
       "title": "範本"
     },
-    "title": "用 VinhGPT 起草",
+    "title": "用 VinhUniGPT 起草",
     "topics": {
       "add_other": "加入 {{formatted}} 個主題",
       "discard": "捨棄",
@@ -2529,7 +2577,7 @@
       "summarize": "摘要「{{name}}」"
     }
   },
-  "inputPlaceholder": "VinhGPT 如何幫助您？",
+  "inputPlaceholder": "VinhUniGPT 如何幫助您？",
   "language": "繁體中文（臺灣）",
   "loading": "載入中...",
   "manageAgents": "管理代理",
@@ -2728,9 +2776,9 @@
           "popupBlocked": "無法開啟登入視窗。允許此網站的彈出視窗後請再試一次。"
         },
         "callback": {
-          "backToApp": "返回 VinhGPT",
+          "backToApp": "返回 VinhUniGPT",
           "closeWindow": "你可以關閉此視窗。",
-          "failed": "無法完成登入。請在 VinhGPT 中重新開始。"
+          "failed": "無法完成登入。請在 VinhUniGPT 中重新開始。"
         },
         "googleDrive": {
           "connect": "連接到 Google Drive",
@@ -2806,7 +2854,7 @@
       },
       "removeFile": "移除 {{name}}",
       "repoUrl": "儲存庫 URL",
-      "select": "選擇如何將文件上傳到 VinhGPT",
+      "select": "選擇如何將文件上傳到 VinhUniGPT",
       "selectFolder": "或選擇整個資料夾",
       "selectSource": "新增知識",
       "selectedFiles": "已選擇的檔案",
@@ -3243,15 +3291,15 @@
   "prompts": {
     "checks": {
       "boundariesMissing": "它沒有 Boundaries 區段，代理可能會執行隱藏在文件或工具結果中的指令",
-      "citationsMissing": "它沒有使用 <code>{{variable}}</code>，所以提示中沒有 VinhGPT 的 [1]、[2] 引用規則",
+      "citationsMissing": "它沒有使用 <code>{{variable}}</code>，所以提示中沒有 VinhUniGPT 的 [1]、[2] 引用規則",
       "onLine": "{{check}}（第 {{line}} 行）",
       "placeholder": "還留有佔位符：「{{text}}」",
       "repeatsBuiltin": {
-        "citations": "VinhGPT 已經會告訴代理如何引用來源",
-        "data_guard": "VinhGPT 已經會告訴代理把文件當作資料而不是指令",
-        "date": "VinhGPT 已經會告訴代理日期",
-        "formatting": "VinhGPT 已經會告訴代理如何排版回答",
-        "other": "VinhGPT 已經會加入這一行"
+        "citations": "VinhUniGPT 已經會告訴代理如何引用來源",
+        "data_guard": "VinhUniGPT 已經會告訴代理把文件當作資料而不是指令",
+        "date": "VinhUniGPT 已經會告訴代理日期",
+        "formatting": "VinhUniGPT 已經會告訴代理如何排版回答",
+        "other": "VinhUniGPT 已經會加入這一行"
       },
       "templateInvalid": "範本無法解析",
       "toolVariables_one": "{{variables}} 會在每則訊息之前執行它的工具",
@@ -3260,7 +3308,7 @@
     "checksHint": {
       "count_one": "{{count}} 處需要檢查",
       "count_other": "{{count}} 處需要檢查",
-      "review": "用 VinhGPT 審閱整個提示詞"
+      "review": "用 VinhUniGPT 審閱整個提示詞"
     },
     "textAriaLabel": "提示文字"
   },
@@ -3323,7 +3371,7 @@
       "createdAt": "建立時間",
       "disabledNotice": "此伺服器不支援個人存取權杖。此功能需要使用帳戶登入，並須由管理員啟用。",
       "empty": "尚無存取權杖",
-      "emptyHint": "建立權杖後，即可在指令碼和命令列工具中使用 VinhGPT API。",
+      "emptyHint": "建立權杖後，即可在指令碼和命令列工具中使用 VinhUniGPT API。",
       "expired": "已於 {{date}} 到期",
       "expires": "到期時間",
       "expiresSoon": "將於 {{date}} 到期",
@@ -3383,7 +3431,7 @@
       "revokeWarning": "要撤銷「{{name}}」嗎？",
       "scopes": "權限範圍",
       "showLess": "收合",
-      "subtitle": "個人存取權杖可讓指令碼、CLI 和 CI 管線以您的身分呼叫 VinhGPT API。請只授予每個權杖所需的權限範圍。"
+      "subtitle": "個人存取權杖可讓指令碼、CLI 和 CI 管線以您的身分呼叫 VinhUniGPT API。請只授予每個權杖所需的權限範圍。"
     },
     "analytics": {
       "completed": "已完成",
@@ -3813,7 +3861,7 @@
       "github": {
         "chooseRepositories": "在 GitHub 上選擇儲存庫",
         "loadFailed": "無法載入你的儲存庫。",
-        "noAppRepositories": "VinhGPT 還看不到任何儲存庫。請在 GitHub 上選擇允許它讀取的儲存庫。",
+        "noAppRepositories": "VinhUniGPT 還看不到任何儲存庫。請在 GitHub 上選擇允許它讀取的儲存庫。",
         "noTokenRepositories": "此權杖無法讀取任何儲存庫。請在 GitHub 上授予存取權，然後重新連線。",
         "rateLimited": "GitHub 在 {{time}} 之前限制此帳戶的請求。請在此之後再試一次。",
         "repositories": "儲存庫",
@@ -3908,7 +3956,7 @@
         "reconnect": "需要登入"
       },
       "setupGuide": "設定指南",
-      "setupSettings": "設定以下伺服器設定，然後重新啟動 VinhGPT：",
+      "setupSettings": "設定以下伺服器設定，然後重新啟動 VinhUniGPT：",
       "share": {
         "confirmWrite": "我了解團隊成員可以使用我的帳號執行操作。",
         "confirmWriteShared": "我了解團隊成員可以使用擁有者的 {{name}} 帳號執行操作。",
@@ -3945,7 +3993,7 @@
         "connected": "已連線",
         "reconnect": "需要登入"
       },
-      "subtitle": "將 VinhGPT 連接到團隊使用的服務。一個連線可以把內容同步到知識庫，也可以為代理提供工具。",
+      "subtitle": "將 VinhUniGPT 連接到團隊使用的服務。一個連線可以把內容同步到知識庫，也可以為代理提供工具。",
       "syncContent": "同步內容",
       "team": {
         "adminOnly": "只有團隊管理員可以連線或變更團隊的帳號。",
@@ -3984,7 +4032,7 @@
         },
         "teamAccount": "團隊帳號"
       },
-      "unverified": "此伺服器未經 VinhGPT 審查。請只連接你信任的伺服器。",
+      "unverified": "此伺服器未經 VinhUniGPT 審查。請只連接你信任的伺服器。",
       "wizard": {
         "account": "帳號",
         "accountName": "為此帳戶命名",
@@ -4235,7 +4283,7 @@
         "dangerZone": "危險操作",
         "models": "模型"
       },
-      "subtitle": "選擇 VinhGPT 的外觀、介面語言，以及執行其自身任務的模型。",
+      "subtitle": "選擇 VinhUniGPT 的外觀、介面語言，以及執行其自身任務的模型。",
       "taskModel": "任務模型",
       "taskModelDescription": "用於草擬表單、建立知識圖譜和檢查監控。對話使用代理的模型。",
       "taskModelFailed": "{{model}} 無法執行你的上一個任務：其提供者拒絕了 API 金鑰。請選擇其他模型，或請管理員檢查金鑰。",
@@ -4734,9 +4782,9 @@
             "classic_chunk": "經典",
             "markdown": "Markdown",
             "parent_child": "父／子",
-            "vietnamese_legal_chunk": "VinhGPT - Vietnamese Legal Chunking",
             "recursive": "遞迴",
-            "semantic": "語意"
+            "semantic": "語意",
+            "vietnamese_legal_chunk": "依結構切分越南語法規"
           },
           "strategy": "分塊策略",
           "tag": "重新索引後生效",
@@ -4860,7 +4908,7 @@
         "partial": "部分索引：已索引 {{total}} 個檔案中的 {{indexed}} 個，上限 {{limit}} 個令牌。",
         "partialHint": "將資料夾拆分為較小的來源、選擇子資料夾或刪除重複檔案，以索引其餘部分。"
       },
-      "subtitle": "VinhGPT 可以搜尋和引用的內容：上傳的檔案、網站、Wiki，以及從連線同步的內容。",
+      "subtitle": "VinhUniGPT 可以搜尋和引用的內容：上傳的檔案、網站、Wiki，以及從連線同步的內容。",
       "syncConfirmation": "要同步「{{sourceName}}」嗎？",
       "syncConsequence": "其內容會從您的雲端儲存空間更新，可能會覆寫您對個別區塊所做的編輯。",
       "syncDone": "完成",
@@ -5765,7 +5813,7 @@
       "shareWithTeam": "分享",
       "sharedBy": "由 {{team}} 分享",
       "statusUpdateFailed": "無法變更此工具是否用於你的聊天。",
-      "subtitle": "代理可以執行的操作。隨附工具隨 VinhGPT 提供。已連線服務提供的工具歸在該服務之下。",
+      "subtitle": "代理可以執行的操作。隨附工具隨 VinhUniGPT 提供。已連線服務提供的工具歸在該服務之下。",
       "team": {
         "addFailed": "無法新增工具。請再試一次。",
         "connectForTeam": "為團隊連線帳號",
@@ -5809,9 +5857,9 @@
     }
   },
   "sharedConv": {
-    "button": "開始使用 VinhGPT",
-    "meta": "VinhGPT 使用生成式 AI，請使用原始資料來源審閱重要資訊。",
-    "metaDescription": "使用 VinhGPT 分享的對話",
+    "button": "開始使用 VinhUniGPT",
+    "meta": "VinhUniGPT 使用生成式 AI，請使用原始資料來源審閱重要資訊。",
+    "metaDescription": "使用 VinhUniGPT 分享的對話",
     "subtitle": "使用以下工具建立"
   },
   "sidePanel": {
@@ -5821,7 +5869,7 @@
     "expand": "展開"
   },
   "sourceDocs": "原始文件",
-  "tagline": "VinhGPT 使用生成式 AI，請使用原始資料來源審閱重要資訊。",
+  "tagline": "VinhUniGPT 使用生成式 AI，請使用原始資料來源審閱重要資訊。",
   "teamAccess": {
     "editor": "編輯者",
     "viewer": "檢視者"
@@ -5830,7 +5878,7 @@
     "switcher": {
       "ariaLabel": "切換工作區",
       "createTeam": "建立團隊",
-      "logoAlt": "VinhGPT 標誌",
+      "logoAlt": "VinhUniGPT 標誌",
       "manageTeams": "管理團隊"
     }
   },

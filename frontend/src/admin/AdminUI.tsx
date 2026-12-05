@@ -120,6 +120,8 @@ const EVENT_LABELS: Record<string, string> = {
   backchannel_logout: 'Logout (SSO)',
   role_granted: 'Admin granted',
   role_revoked: 'Admin revoked',
+  vinhgpt_role_granted: 'University role granted',
+  vinhgpt_role_changed: 'University role changed',
   admin_user_deactivated: 'Deactivated',
   admin_user_activated: 'Activated',
   admin_sessions_revoked: 'Sessions revoked',

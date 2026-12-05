@@ -21,7 +21,7 @@ class DocsGPTApi(Api):
 
 api = DocsGPTApi(
     version="1.0",
-    title="VinhGPT API",
-    description="API for VinhGPT",
+    title="VinhUniGPT API",
+    description="API for VinhUniGPT",
     doc=SWAGGER_UI_PATH,
 )

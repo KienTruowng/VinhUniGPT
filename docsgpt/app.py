@@ -36,6 +36,7 @@ from docsgpt.api.v1 import v1_bp  # noqa: E402
 from docsgpt.celery_init import celery  # noqa: E402
 from docsgpt.core.secret_key import resolve_jwt_secret_key  # noqa: E402
 from docsgpt.core.settings import settings  # noqa: E402
+from docsgpt.security.vinhgpt_local_auth import local_auth_bp  # noqa: E402
 from docsgpt.storage.db.bootstrap import (  # noqa: E402
     ensure_database_ready,
     ensure_vector_schema,
@@ -126,6 +127,7 @@ app.register_blueprint(internal)
 app.register_blueprint(connector)
 app.register_blueprint(devices_bp)
 app.register_blueprint(oidc_bp)
+app.register_blueprint(local_auth_bp)
 app.register_blueprint(scim_bp)
 app.register_blueprint(v1_bp)
 # Register the admin namespace once. The membership guard makes this idempotent
@@ -229,7 +231,7 @@ def home():
     if request.remote_addr in ("0.0.0.0", "127.0.0.1", "localhost", "172.18.0.1"):
         return redirect("http://localhost:5173")
     else:
-        return "Welcome to the VinhGPT backend!"
+        return "Welcome to the VinhUniGPT backend!"
 
 
 @app.route("/api/health")
@@ -260,7 +262,7 @@ def get_config():
     decision_available = decisions.available()
     response = {
         "auth_type": settings.AUTH_TYPE,
-        "requires_auth": settings.AUTH_TYPE in ["simple_jwt", "session_jwt", "oidc"],
+        "requires_auth": settings.AUTH_TYPE in ["simple_jwt", "session_jwt", "oidc", "local"],
         "graphrag_available": graphrag_available(),
         "hybrid_available": settings.VECTOR_STORE in ("pgvector", "faiss"),
         # What OCR is here, for a source's "Read scanned pages and images"
@@ -401,7 +403,7 @@ def authenticate_request():
     # OIDC login/callback/token endpoints must stay reachable even when the
     # browser still carries a stale or expired Bearer token — otherwise the
     # 401 below would lock the user out of the only path to a fresh session.
-    if request.path.startswith("/api/auth/oidc/"):
+    if request.path.startswith("/api/auth/oidc/") or request.path == "/api/auth/local/login":
         request.decoded_token = None
         return None
     # SCIM provisioning authenticates with its own bearer token (SCIM_TOKEN),

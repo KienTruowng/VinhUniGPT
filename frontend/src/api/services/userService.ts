@@ -7,6 +7,20 @@ const userService = {
     throttledApiClient.get(endpoints.USER.CONFIG, null),
   getMe: (token: string | null): Promise<any> =>
     apiClient.get(endpoints.USER.ME, token),
+  localSignIn: (username: string, password: string): Promise<Response> =>
+    apiClient.post(endpoints.USER.LOCAL_LOGIN, { username, password }, null),
+  localSignOut: (token: string | null): Promise<Response> =>
+    apiClient.post(endpoints.USER.LOCAL_LOGOUT, {}, token),
+  changeLocalPassword: (
+    token: string | null,
+    current_password: string,
+    new_password: string,
+  ): Promise<Response> =>
+    apiClient.post(
+      endpoints.USER.LOCAL_PASSWORD,
+      { current_password, new_password },
+      token,
+    ),
   /**
    * `{success, chat_prompt_id, chat_prompt_set, task_model_id,
    * task_model_unavailable, instance_task_model_id}`: the prompt chats

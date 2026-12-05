@@ -156,6 +156,10 @@ def oidc_settings(monkeypatch):
     monkeypatch.setattr(settings, "OIDC_PROVIDER_NAME", None)
     monkeypatch.setattr(settings, "OIDC_ALLOWED_GROUPS", None)
     monkeypatch.setattr(settings, "OIDC_GROUPS_CLAIM", "groups")
+    monkeypatch.setattr(settings, "VINHGPT_OIDC_ROLE_SYNC_ENABLED", True)
+    monkeypatch.setattr(settings, "VINHGPT_OIDC_STUDENT_GROUPS", None)
+    monkeypatch.setattr(settings, "VINHGPT_OIDC_STAFF_GROUPS", None)
+    monkeypatch.setattr(settings, "VINHGPT_OIDC_ADMIN_GROUPS", None)
     monkeypatch.setattr(settings, "JWT_SECRET_KEY", JWT_SECRET)
 
 
@@ -663,6 +667,10 @@ def db_mocks():
         "active": True,
     }
     events_repo = Mock()
+    university_repo = Mock()
+    university_repo.ensure_oidc_default_role.return_value = True
+    university_repo.reconcile_oidc_role.return_value = "granted"
+    university_repo.get_role.return_value = "student"
 
     @contextmanager
     def fake_session():
@@ -674,8 +682,14 @@ def db_mocks():
         "docsgpt.api.oidc.routes.UsersRepository", return_value=users_repo
     ), patch(
         "docsgpt.api.oidc.routes.AuthEventsRepository", return_value=events_repo
+    ), patch(
+        "docsgpt.api.oidc.routes.VinhGPTACLRepository", return_value=university_repo
     ):
-        yield SimpleNamespace(users=users_repo, events=events_repo)
+        yield SimpleNamespace(
+            users=users_repo,
+            events=events_repo,
+            university_roles=university_repo,
+        )
 
 
 def _seed_state(client, fake_redis, state="state-1", nonce="nonce-1"):
@@ -1124,11 +1138,132 @@ class TestCallbackAdminReconcile:
 
 
 @pytest.mark.unit
-class TestCallbackUserGate:
+class TestCallbackVinhGPTRoleReconcile:
+    """University role groups are independent from DocsGPT platform-admin groups."""
 
     @pytest.fixture(autouse=True)
     def _db(self, db_mocks):
         self.db = db_mocks
+
+    def _callback(self, client, fake_redis, claims, userinfo=None):
+        state, nonce = _seed_state(client, fake_redis)
+        claims = {**claims, "nonce": nonce}
+        with patch("docsgpt.api.oidc.provider.requests") as mock_requests:
+            mock_requests.get.side_effect = make_fake_get([PUBLIC_JWK], userinfo=userinfo)
+            mock_requests.post.return_value = _signed_token_response(claims)
+            return client.get(f"/api/auth/oidc/callback?code=abc&state={state}")
+
+    def test_default_student_role_is_provisioned_when_groups_are_absent(
+        self, client, fake_redis
+    ):
+        response = self._callback(client, fake_redis, id_token_claims())
+        assert "#oidc_code=" in response.headers["Location"]
+        self.db.university_roles.ensure_oidc_default_role.assert_called_once_with(
+            "oidc-user-1", "student"
+        )
+        self.db.university_roles.reconcile_oidc_role.assert_not_called()
+
+    def test_staff_group_maps_only_university_role(
+        self, client, fake_redis, monkeypatch
+    ):
+        monkeypatch.setattr(settings, "VINHGPT_OIDC_STAFF_GROUPS", "faculty")
+        response = self._callback(
+            client, fake_redis, id_token_claims(groups=["faculty"])
+        )
+        assert "#oidc_code=" in response.headers["Location"]
+        self.db.university_roles.reconcile_oidc_role.assert_called_once_with(
+            "oidc-user-1", "staff", grant_source="oidc_group"
+        )
+        # No global DocsGPT admin group is configured or granted by this mapping.
+        assert not any(
+            call.args[1:] == ("role_granted",)
+            and call.kwargs.get("metadata", {}).get("role") == "admin"
+            for call in self.db.events.insert.call_args_list
+        )
+
+    def test_university_admin_group_does_not_grant_docsgpt_admin(
+        self, client, fake_redis, monkeypatch
+    ):
+        monkeypatch.setattr(settings, "VINHGPT_OIDC_ADMIN_GROUPS", "university-admins")
+        response = self._callback(
+            client, fake_redis, id_token_claims(groups=["university-admins"])
+        )
+        assert "#oidc_code=" in response.headers["Location"]
+        self.db.university_roles.reconcile_oidc_role.assert_called_once_with(
+            "oidc-user-1", "admin", grant_source="oidc_group"
+        )
+
+    def test_configured_role_mapping_requires_groups_claim(
+        self, client, fake_redis, monkeypatch
+    ):
+        monkeypatch.setattr(settings, "VINHGPT_OIDC_STAFF_GROUPS", "faculty")
+        response = self._callback(
+            client,
+            fake_redis,
+            id_token_claims(),
+            userinfo={"sub": "oidc-user-1"},
+        )
+        assert response.headers["Location"] == f"{FRONTEND_URL}/#oidc_error=auth_failed"
+
+    def test_group_mapping_is_backfilled_from_userinfo(
+        self, client, fake_redis, monkeypatch
+    ):
+        monkeypatch.setattr(settings, "VINHGPT_OIDC_STAFF_GROUPS", "faculty")
+        response = self._callback(
+            client,
+            fake_redis,
+            id_token_claims(),
+            userinfo={"sub": "oidc-user-1", "groups": ["faculty"]},
+        )
+        assert "#oidc_code=" in response.headers["Location"]
+        self.db.university_roles.reconcile_oidc_role.assert_called_once_with(
+            "oidc-user-1", "staff", grant_source="oidc_group"
+        )
+
+    def test_asserted_empty_groups_fall_back_to_student(
+        self, client, fake_redis, monkeypatch
+    ):
+        monkeypatch.setattr(settings, "VINHGPT_OIDC_ADMIN_GROUPS", "university-admins")
+        response = self._callback(
+            client, fake_redis, id_token_claims(groups=[])
+        )
+        assert "#oidc_code=" in response.headers["Location"]
+        self.db.university_roles.reconcile_oidc_role.assert_called_once_with(
+            "oidc-user-1", "student", grant_source="oidc_default"
+        )
+
+    def test_absent_groups_do_not_demote_existing_oidc_role(
+        self, client, fake_redis
+    ):
+        self.db.university_roles.ensure_oidc_default_role.return_value = False
+        self.db.university_roles.get_role.return_value = "staff"
+        response = self._callback(
+            client,
+            fake_redis,
+            id_token_claims(),
+            userinfo={"sub": "oidc-user-1"},
+        )
+        assert "#oidc_code=" in response.headers["Location"]
+        self.db.university_roles.reconcile_oidc_role.assert_not_called()
+
+    def test_role_database_failure_blocks_session(
+        self, client, fake_redis
+    ):
+        self.db.university_roles.get_role.side_effect = RuntimeError("database unavailable")
+        response = self._callback(client, fake_redis, id_token_claims())
+        assert response.headers["Location"] == f"{FRONTEND_URL}/#oidc_error=auth_failed"
+        assert not any(key.startswith("oidc:handoff:") for key in fake_redis.store)
+
+
+@pytest.mark.unit
+class TestCallbackUserGate:
+
+    @pytest.fixture(autouse=True)
+    def _db(self, db_mocks, monkeypatch):
+        self.db = db_mocks
+        # This suite covers the upstream OIDC path with university sync off.
+        # The university sync suite separately requires fail-closed behavior.
+        monkeypatch.setattr(settings, "VINHGPT_OIDC_ROLE_SYNC_ENABLED", False)
 
     def _callback(self, client, fake_redis):
         state, nonce = _seed_state(client, fake_redis)

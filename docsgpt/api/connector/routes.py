@@ -388,7 +388,7 @@ class ConnectorsCallback(Resource):
                 # so the code is ignored and the user goes back to DocsGPT.
                 return _render_callback_page(
                     "success",
-                    "The GitHub App is installed. Return to VinhGPT and refresh the repository list.",
+                    "The GitHub App is installed. Return to VinhUniGPT and refresh the repository list.",
                     "github",
                 )
 

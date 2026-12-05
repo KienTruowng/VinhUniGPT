@@ -27,6 +27,9 @@ class TestMeEndpoint:
     def test_returns_user_id_and_roles(self, client):
         with patch("docsgpt.app.handle_auth", return_value={"sub": "u1"}), patch(
             "docsgpt.app.resolve_roles", return_value=["user"]
+        ), patch("docsgpt.api.user.me.routes.db_readonly", _fake_readonly), patch(
+            "docsgpt.api.user.me.routes.VinhGPTACLRepository",
+            return_value=Mock(get_role=Mock(return_value=None)),
         ):
             resp = client.get("/api/user/me")
         assert resp.status_code == 200
@@ -37,6 +40,9 @@ class TestMeEndpoint:
     def test_echoes_admin_role(self, client):
         with patch("docsgpt.app.handle_auth", return_value={"sub": "a1"}), patch(
             "docsgpt.app.resolve_roles", return_value=["admin", "user"]
+        ), patch("docsgpt.api.user.me.routes.db_readonly", _fake_readonly), patch(
+            "docsgpt.api.user.me.routes.VinhGPTACLRepository",
+            return_value=Mock(get_role=Mock(return_value=None)),
         ):
             resp = client.get("/api/user/me")
         data = json.loads(resp.data)
@@ -208,3 +214,122 @@ class TestChokepointOverwritesForgedRoles:
             me_resp = client.get("/api/user/me")
         assert admin_resp.status_code == 200
         assert json.loads(me_resp.data)["roles"] == ["admin", "user"]
+
+
+
+@pytest.mark.unit
+class TestVinhGPTUniversityRoleEndpoints:
+    def test_me_includes_database_authoritative_university_role(self, client):
+        repo = Mock()
+        repo.get_role.return_value = "staff"
+        with patch("docsgpt.app.handle_auth", return_value={"sub": "u1"}), patch(
+            "docsgpt.app.resolve_roles", return_value=["user"]
+        ), patch("docsgpt.api.user.me.routes.db_readonly", _fake_readonly), patch(
+            "docsgpt.api.user.me.routes.VinhGPTACLRepository", return_value=repo
+        ):
+            resp = client.get("/api/user/me")
+        assert resp.status_code == 200
+        assert json.loads(resp.data)["university_role"] == "staff"
+
+    def test_docs_platform_admin_is_not_university_admin(self, client):
+        repo = Mock()
+        repo.get_role.return_value = "student"
+        with patch(
+            "docsgpt.app.handle_auth",
+            return_value={"sub": "platform-admin", "oidc_sub": "idp-platform-admin"},
+        ), patch(
+            "docsgpt.app.resolve_roles", return_value=["admin", "user"]
+        ), patch("docsgpt.security.vinhgpt_authorization.settings.AUTH_TYPE", "oidc"), patch(
+            "docsgpt.security.vinhgpt_authorization.db_readonly", _fake_readonly
+        ), patch(
+            "docsgpt.security.vinhgpt_authorization.VinhGPTACLRepository",
+            return_value=repo,
+        ):
+            resp = client.get("/api/vinhgpt/admin/users")
+        assert resp.status_code == 403
+
+    def test_university_admin_can_list_roles(self, client):
+        repo = Mock()
+        repo.get_role.return_value = "admin"
+        repo.list_roles.return_value = [
+            {"user_id": "u1", "role": "student", "grant_source": "oidc_default"}
+        ]
+        with patch(
+            "docsgpt.app.handle_auth",
+            return_value={"sub": "uni-admin", "oidc_sub": "idp-uni-admin"},
+        ), patch(
+            "docsgpt.app.resolve_roles", return_value=["user"]
+        ), patch("docsgpt.security.vinhgpt_authorization.settings.AUTH_TYPE", "oidc"), patch(
+            "docsgpt.security.vinhgpt_authorization.db_readonly", _fake_readonly
+        ), patch(
+            "docsgpt.security.vinhgpt_authorization.VinhGPTACLRepository",
+            return_value=repo,
+        ), patch("docsgpt.api.user.vinhgpt.db_readonly", _fake_readonly), patch(
+            "docsgpt.api.user.vinhgpt.VinhGPTACLRepository", return_value=repo
+        ):
+            resp = client.get("/api/vinhgpt/admin/users")
+        assert resp.status_code == 200
+        assert json.loads(resp.data)["users"][0]["grant_source"] == "oidc_default"
+
+    def test_university_admin_database_failure_fails_closed(self, client):
+        @contextmanager
+        def broken_readonly():
+            raise RuntimeError("database unavailable")
+            yield  # pragma: no cover
+
+        with patch(
+            "docsgpt.app.handle_auth",
+            return_value={"sub": "uni-admin", "oidc_sub": "idp-uni-admin"},
+        ), patch(
+            "docsgpt.app.resolve_roles", return_value=["user"]
+        ), patch("docsgpt.security.vinhgpt_authorization.settings.AUTH_TYPE", "oidc"), patch(
+            "docsgpt.security.vinhgpt_authorization.db_readonly",
+            broken_readonly,
+        ):
+            resp = client.get("/api/vinhgpt/admin/users")
+        assert resp.status_code == 503
+
+    def test_university_admin_manual_role_assignment_overrides_oidc(
+        self, client
+    ):
+        user_repo = Mock()
+        user_repo.get.return_value = {
+            "user_id": "target",
+            "kind": "user",
+            "active": True,
+        }
+        university_repo = Mock()
+        university_repo.get_role_record.return_value = {
+            "role": "student",
+            "grant_source": "oidc_group",
+        }
+        university_repo.set_manual_role.return_value = "changed"
+
+        @contextmanager
+        def fake_session():
+            yield Mock()
+
+        with patch(
+            "docsgpt.app.handle_auth",
+            return_value={"sub": "uni-admin", "oidc_sub": "idp-uni-admin"},
+        ), patch(
+            "docsgpt.app.resolve_roles", return_value=["user"]
+        ), patch("docsgpt.security.vinhgpt_authorization.settings.AUTH_TYPE", "oidc"), patch(
+            "docsgpt.security.vinhgpt_authorization.db_readonly", _fake_readonly
+        ), patch(
+            "docsgpt.security.vinhgpt_authorization.VinhGPTACLRepository",
+            return_value=Mock(get_role=Mock(return_value="admin")),
+        ), patch("docsgpt.api.user.vinhgpt.db_session", fake_session), patch(
+            "docsgpt.api.user.vinhgpt.UsersRepository", return_value=user_repo
+        ), patch(
+            "docsgpt.api.user.vinhgpt.VinhGPTACLRepository",
+            return_value=university_repo,
+        ), patch("docsgpt.api.user.vinhgpt.AuthEventsRepository"):
+            resp = client.put(
+                "/api/vinhgpt/admin/users/target/role",
+                json={"role": "staff"},
+            )
+
+        assert resp.status_code == 200
+        assert json.loads(resp.data)["university_role"] == "staff"
+        university_repo.set_manual_role.assert_called_once_with("target", "staff")

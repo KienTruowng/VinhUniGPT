@@ -16,9 +16,15 @@ OIDC_REQUIRED = ("OIDC_ISSUER", "OIDC_CLIENT_ID", "OIDC_FRONTEND_URL")
 class AuthSettings(SettingsGroup):
     """How users authenticate: none, a shared token, per-session JWTs, or OIDC SSO."""
 
-    AUTH_TYPE: Optional[Literal["simple_jwt", "session_jwt", "oidc"]] = Field(
+    AUTH_TYPE: Optional[Literal["simple_jwt", "session_jwt", "oidc", "local"]] = Field(
         default=None,
-        description="Authentication mode: simple_jwt, session_jwt, oidc, or unset (None) for no authentication.",
+        description="Authentication mode: simple_jwt, session_jwt, oidc, local, or unset for no authentication.",
+    )
+    VINHGPT_RUNTIME_PROFILE: Literal["production", "development", "demo"] = Field(
+        default="production", description="Only development and demo profiles permit local demonstration accounts."
+    )
+    VINHGPT_LOCAL_SESSION_SECONDS: int = Field(
+        default=28800, ge=60, le=86400, description="Lifetime of an internal username/password session in seconds."
     )
     JWT_SECRET_KEY: str = Field(
         default="",
@@ -83,6 +89,26 @@ class AuthSettings(SettingsGroup):
     )
     OIDC_ADMIN_GROUPS: Optional[str] = Field(
         default=None, description="Comma-separated groups granted admin; unset means no OIDC admin mapping."
+    )
+
+    # VinhUniGPT university roles are deliberately separate from DocsGPT's
+    # global user_roles table. OIDC_ADMIN_GROUPS grants platform administration;
+    # these mappings grant only the university's student/staff/admin role.
+    VINHGPT_OIDC_ROLE_SYNC_ENABLED: bool = Field(
+        default=True,
+        description="Provision and reconcile VinhUniGPT university roles on OIDC login and token refresh.",
+    )
+    VINHGPT_OIDC_STUDENT_GROUPS: Optional[str] = Field(
+        default=None,
+        description="Comma-separated IdP groups mapped to the VinhUniGPT student role.",
+    )
+    VINHGPT_OIDC_STAFF_GROUPS: Optional[str] = Field(
+        default=None,
+        description="Comma-separated IdP groups mapped to the VinhUniGPT staff role.",
+    )
+    VINHGPT_OIDC_ADMIN_GROUPS: Optional[str] = Field(
+        default=None,
+        description="Comma-separated IdP groups mapped to the VinhUniGPT university-admin role (not DocsGPT admin).",
     )
 
     LOCAL_MODE_ADMIN: bool = Field(

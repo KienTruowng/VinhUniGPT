@@ -23,6 +23,7 @@ from .folders import folders_ns
 from .drafter import drafter_ns
 from .mcp_apps import mcp_apps_ns
 from .me import me_ns
+from .vinhgpt import vinhgpt_ns
 from .models import models_ns
 from .monitors import approvals_ns, monitors_ns, triggers_ns
 from .notifications import notifications_ns
@@ -70,6 +71,8 @@ api.add_namespace(drafter_ns)
 
 # Current user (identity + roles)
 api.add_namespace(me_ns)
+# VinhUniGPT university-role administration (separate from DocsGPT RBAC)
+api.add_namespace(vinhgpt_ns)
 
 # MCP Apps (interactive tool views in chat)
 api.add_namespace(mcp_apps_ns)

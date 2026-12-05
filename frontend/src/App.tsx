@@ -16,6 +16,7 @@ import VinhUniMark from './assets/vinhuni-mark.svg?react';
 import ActionButtons from './components/ActionButtons';
 import AdminRoute from './components/AdminRoute';
 import ErrorBoundary from './components/ErrorBoundary';
+import LocalSignIn from './components/LocalSignIn';
 import { LoadingState } from '@/components/ui/loading-state';
 import { Button } from './components/ui/button';
 import { Card } from './components/ui/card';
@@ -65,8 +66,11 @@ function AuthWrapper({ children }: { children: React.ReactNode }) {
     oidcErrorCode,
     oidcProviderName,
     retryOidcLogin,
+    token,
+    handleTokenSubmit,
   } = useTokenAuth();
-  useDataInitializer(isAuthLoading, authType);
+  const localSignInRequired = authType === 'local' && !token;
+  useDataInitializer(isAuthLoading || localSignInRequired, authType);
   if (oidcFailed) {
     const message =
       oidcErrorCode === 'not_authorized'
@@ -106,6 +110,9 @@ function AuthWrapper({ children }: { children: React.ReactNode }) {
   }
   if (isAuthLoading) {
     return <LoadingState fill="screen" />;
+  }
+  if (localSignInRequired) {
+    return <LocalSignIn onSignIn={handleTokenSubmit} />;
   }
   return <EventStreamProvider>{children}</EventStreamProvider>;
 }

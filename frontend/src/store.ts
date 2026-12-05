@@ -55,9 +55,9 @@ const selectedModel = storedModel
 if (
   selectedModel?.id === 'docsgpt-local' &&
   selectedModel.provider === 'docsgpt' &&
-  selectedModel.display_name === 'DocsGPT Model'
+  ['DocsGPT Model', 'VinhGPT Model'].includes(selectedModel.display_name)
 ) {
-  selectedModel.display_name = 'VinhGPT Model';
+  selectedModel.display_name = 'VinhUniGPT Model';
 }
 
 const preloadedState: { preference: Preference } = {
