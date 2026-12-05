@@ -1,12 +1,13 @@
 # Chuẩn bị phát hành GitHub
 
-Ngày 05/12/2026. Nhánh `vinhunigpt` được giữ nguyên. Remote `origin` trỏ đến repository nền tảng `arc53/DocsGPT`. Chưa cấu hình đích phát hành riêng của dự án. Không có thao tác push hoặc chuyển sang công khai.
+Ngày 05/12/2026. Commit mã nguồn `0c4c3b31d` trên nhánh `vinhunigpt` nằm trong repository cục bộ. Remote `origin` trỏ đến repository nền tảng `arc53/DocsGPT`. Chưa cấu hình đích phát hành riêng của dự án.
 
 ## Hồ sơ phát hành
 
 | Mục | Trạng thái | Kết quả |
 |---|---|---|
 | README và cấu hình mẫu | PASS | README tiếng Việt, `.env.example` và hướng dẫn Docker, xác thực, quản trị và API có trong repository |
+| Trang tài liệu | PASS | Kiểm tra metadata 79 trang và build Next.js đã chạy thành công |
 | Việt hóa | PARTIAL | Giao diện cốt lõi và luồng nội bộ đã có tiếng Việt. Các màn hình nền tảng mở rộng còn một số nội dung tiếng Anh |
 | Giấy phép nền tảng | PASS | `LICENSE` MIT và bản sao dùng trong ứng dụng có cùng Git blob. `NOTICE` ghi nhận DocsGPT và Arc53 |
 | Giấy phép thư viện, mô hình và dữ liệu | PARTIAL | Giữ các thông báo đã có. Chưa xong kiểm kê quyền tái phân phối mọi mô hình, dependency bắc cầu và tài liệu trường |

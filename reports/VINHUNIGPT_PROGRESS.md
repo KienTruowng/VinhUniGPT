@@ -1,6 +1,6 @@
 # Tiến độ VinhUniGPT
 
-Cập nhật ngày 05/12/2026. Giai đoạn hiện tại là xác minh tích hợp Docker và chuẩn bị phát hành.
+Cập nhật ngày 05/12/2026. Giai đoạn hiện tại là bàn giao bản phát triển đã kiểm thử.
 
 | Chức năng | Đã triển khai | Đã kiểm thử | Cần hoàn thiện |
 |---|---|---|---|
@@ -38,13 +38,14 @@ Cập nhật ngày 05/12/2026. Giai đoạn hiện tại là xác minh tích h�
 - **PASS** Model API trả nhãn `VinhUniGPT Model` cho ID `docsgpt-local`. Upload và ingest qua Celery thành công cho PDF ảnh scan và DOCX tổng hợp. API hỏi đáp trả đúng mã xác minh, với hai đoạn nguồn từ PDF và một đoạn nguồn từ DOCX. Một câu hỏi không đính kèm nguồn nhận phản hồi thiếu căn cứ bằng tiếng Việt.
 - **PASS** Truy xuất Hybrid Search câu hỏi không dấu trả đúng đoạn PDF. Nhật ký xác nhận BGE chấm hai ứng viên và giữ một. API đo 6.111 ms trong lần chạy này với tài liệu nhỏ.
 - Hai nguồn kiểm thử được lưu với tiền tố `VINHUNIGPT-QA-` và hậu tố `20261205004517`. Các lượt hỏi kiểm thử được lưu vào lịch sử của tài khoản chạy smoke test.
+- **PASS** Sau lần triển khai cuối, cả năm container đang chạy. API và trang chủ VinhUniGPT trả HTTP 200. PostgreSQL báo revision 0074 với 5 hàng người dùng, 6 nguồn, 15 hội thoại và 16 lượt tin nhắn. Chênh lệch so với mốc trước migration là 2 nguồn và 3 lượt hỏi kiểm thử.
 - Đã xác định các bind mount dữ liệu hiện có ở ổ C và bind mount nguồn frontend ở ổ D. Các đường dẫn dữ liệu hiện có được dùng lại để giữ dữ liệu.
 - **FAIL** ở cổng phát hành công khai. Gitleaks báo 69 mục trong lịch sử Git. Không công bố giá trị trong báo cáo.
-- **PASS** Gitleaks trên thay đổi đã stage không báo mục nào ở lượt kiểm tra chỉ mục. Ngày frontmatter của 79 trang tài liệu hợp lệ.
+- **PASS** Gitleaks trên thay đổi đã stage không báo mục nào. Ngày frontmatter của 79 trang tài liệu hợp lệ, build tài liệu Next.js tạo đủ 453 trang tĩnh.
 
-## Lệnh tiếp tục
+## Git và lệnh kiểm tra
 
-Commit trên `vinhunigpt` tập hợp mã OIDC/ACL đã kiểm thử, phần đăng nhập nội bộ, Việt hóa trọng tâm và hồ sơ bàn giao. Script PowerShell áp dụng OIDC và các script chẩn đoán thủ công có sẵn vẫn là tệp cục bộ chưa theo dõi.
+Commit mã nguồn `0c4c3b31d` trên `vinhunigpt` gồm 89 tệp, thêm 4.200 dòng và bỏ 585 dòng. Git không có thay đổi theo dõi chưa commit sau commit mã nguồn và build tài liệu. Script PowerShell áp dụng OIDC và 11 script chẩn đoán thủ công có sẵn vẫn là tệp cục bộ chưa theo dõi.
 
 ```powershell
 git status --short --branch

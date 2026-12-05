@@ -1,6 +1,6 @@
 # Bàn giao kỹ thuật VinhUniGPT
 
-Ngày kiểm tra 05/12/2026. Repository làm việc là `D:\Enterprise-Knowledge-AI\DocsGPT`, nhánh `vinhunigpt`.
+Ngày kiểm tra 05/12/2026. Repository làm việc là `D:\Enterprise-Knowledge-AI\DocsGPT`, nhánh `vinhunigpt`, commit mã nguồn `0c4c3b31d`.
 
 | Hạng mục | Trạng thái | Phạm vi xác minh |
 |---|---|---|
@@ -12,6 +12,7 @@ Ngày kiểm tra 05/12/2026. Repository làm việc là `D:\Enterprise-Knowledge
 | Giao diện và Việt hóa | PARTIAL | Giao diện cốt lõi và quản trị nội bộ có nhãn tiếng Việt. Một số màn hình quản trị nền tảng, connector và lỗi kế thừa còn tiếng Anh |
 | Docker và migration | PASS | Build và cập nhật frontend, backend, worker. Revision 0074 trên PostgreSQL đang chạy. Số người dùng, nguồn, hội thoại và lượt tin nhắn trước và sau cập nhật khớp |
 | Chất lượng mã | PASS | Các lượt pytest chọn lọc đạt 198, 229 và 75 ca, với một số ca trùng nhau. Vitest đạt 7.721 ca. Ruff, ESLint và TypeScript đạt. ESLint còn cảnh báo và Vite cảnh báo kích thước bundle |
+| Trang tài liệu | PASS | Kiểm tra ngày frontmatter của 79 trang và build Next.js với 453 trang tĩnh |
 | Phát hành GitHub | FAIL | Gitleaks phát hiện mục cần phân loại trong lịch sử. Báo cáo phát hành ghi điều kiện xử lý |
 
 ## Thành phần bàn giao
