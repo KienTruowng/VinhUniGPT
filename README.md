@@ -69,4 +69,3 @@ Backend dùng `uv run ruff check .` và `uv run python -m pytest` trong môi tr�
 
 Qwen còn sai dữ kiện ở một số lượt. Bảy vị trí khóa lịch sử cần người quản lý tài nguyên xác minh. Lượt kiểm Web từ thiết bị LAN thứ hai còn thiếu. [Ma trận nghiệm thu](reports/R80-ACCEPTANCE.md)
 
-VinhUniGPT phát triển trên [DocsGPT của Arc53](https://github.com/arc53/DocsGPT). Giấy phép MIT và ghi nhận nguồn đi kèm bản này. [LICENSE](LICENSE) · [NOTICE](NOTICE)
