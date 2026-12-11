@@ -1,0 +1,10 @@
+# Use with the r27 backend/worker images after migration 0079 has run.
+# The migration file lets r27 recognize the additive schema already in Postgres.
+# This overlay leaves saved academic rows available when 2.0 is restored.
+services:
+  backend:
+    volumes:
+      - ../docsgpt/alembic/versions/0079_vinhgpt_academic.py:/app/docsgpt/alembic/versions/0079_vinhgpt_academic.py:ro
+  worker:
+    volumes:
+      - ../docsgpt/alembic/versions/0079_vinhgpt_academic.py:/app/docsgpt/alembic/versions/0079_vinhgpt_academic.py:ro

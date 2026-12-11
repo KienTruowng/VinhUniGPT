@@ -1,0 +1,63 @@
+# Campus pilot on Docker Desktop. Apply after docker-compose.yaml.
+x-campus-network: &campus-network
+  networks: [campus]
+  dns: [127.0.0.1]
+  extra_hosts:
+    postgres: 172.30.108.2
+    redis: 172.30.108.2
+    host.docker.internal: 172.30.108.2
+  cap_drop: [NET_RAW]
+  security_opt: [no-new-privileges:true]
+
+services:
+  backend:
+    <<: *campus-network
+    restart: unless-stopped
+    environment:
+      VINHGPT_GEMINI_EGRESS_APPROVED: "false"
+      VINHGPT_OCR_IDENTIFIER_TESSDATA: /opt/vinhgpt/identifier-tessdata
+    ports: !reset []
+    depends_on:
+      campus-gateway:
+        condition: service_started
+  worker:
+    <<: *campus-network
+    restart: unless-stopped
+    command: [celery, -A, docsgpt.app.celery, worker, -l, INFO, -B, "--concurrency=${VINHGPT_CELERY_CONCURRENCY:-3}", -Q, "docsgpt,parsing,embeddings,ingest,analytics"]
+    environment:
+      GOOGLE_API_KEY: ""
+      GEMINI_API_KEY: ""
+      VINHGPT_GEMINI_EGRESS_APPROVED: "false"
+      VINHGPT_OCR_IDENTIFIER_TESSDATA: /opt/vinhgpt/identifier-tessdata
+    depends_on:
+      campus-gateway:
+        condition: service_started
+  postgres:
+    restart: unless-stopped
+  redis:
+    restart: unless-stopped
+  campus-gateway:
+    image: haproxy:3.2-alpine@sha256:6e68cf7542cc9e23f052ce6bf95af9d3373685fe1f766caa58a6620188f34099
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    sysctls:
+      net.ipv4.ip_forward: "0"
+    volumes:
+      - ./campus-haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    networks:
+      campus:
+        ipv4_address: 172.30.108.2
+      default: {}
+    ports:
+      - "127.0.0.1:${VINHGPT_CAMPUS_PORT:-7091}:17091"
+
+networks:
+  campus:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.30.108.0/28

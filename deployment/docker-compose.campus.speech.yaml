@@ -1,0 +1,10 @@
+# Optional offline campus dictation. Build the backend image with EXTRAS=speech.
+services:
+  backend:
+    environment:
+      VINHGPT_STT_MODEL_DIR: /mnt/campus-speech-model
+    volumes:
+      - type: bind
+        source: ${VINHGPT_STT_MODEL_HOST_DIR:?Set VINHGPT_STT_MODEL_HOST_DIR to the local Whisper model directory}
+        target: /mnt/campus-speech-model
+        read_only: true

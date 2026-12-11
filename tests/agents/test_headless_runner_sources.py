@@ -1,0 +1,229 @@
+"""Webhook and scheduled runs use an agent's sources the way a chat turn does.
+
+The headless runner built every agent without a ``retriever_config``, so an
+agentic or research agent had no ``internal_search`` tool, and it pre-fetched
+every source with the raw run input (a webhook's whole JSON body) as the
+query, which a chat turn of those agents never does.
+"""
+
+from __future__ import annotations
+
+from contextlib import contextmanager
+from unittest.mock import MagicMock, patch
+
+import pytest
+
+QUERY = '{"event": "push", "ref": "main"}'
+
+SOURCE_1 = "00000000-0000-4000-8000-000000000001"
+SOURCE_2 = "00000000-0000-4000-8000-000000000002"
+SOURCE_3 = "00000000-0000-4000-8000-000000000003"
+
+def _source(source_id: str, exposure: str = "prefetch") -> dict:
+    return {"id": source_id, "config": {"retrieval": {"exposure": exposure}}}
+
+
+def _run(
+    monkeypatch,
+    agent_type: str,
+    sources: list,
+    prompt_id: str = "default",
+    prompt_text: str = "system prompt",
+    retriever: MagicMock = None,
+    **run_kwargs,
+) -> dict:
+    """Run a headless agent over ``sources``; return what the run was built with."""
+    from docsgpt.agents import headless_runner as hr
+
+    agent = MagicMock(name="agent")
+    agent.gen.return_value = iter([{"answer": "ok"}])
+    agent.llm.token_usage = {"prompt_tokens": 1, "generated_tokens": 1}
+    if retriever is None:
+        retriever = MagicMock(name="retriever")
+        retriever.search.return_value = [{"text": "chunk", "source": "s"}]
+    tool_executor = MagicMock(name="tool_executor")
+    tool_executor.headless_denials = []
+    seen: dict = {"dispatchers": [], "prompts": []}
+
+    def _dispatcher(_legacy, sources=None, **kwargs):
+        seen["dispatchers"].append(
+            {"sources": sources, "source": kwargs.get("source"), "conversation_id": kwargs.get("conversation_id")}
+        )
+        return retriever
+
+    def _create_agent(cls, agent_type, **kwargs):
+        seen["agent_type"] = agent_type
+        seen["agent_kwargs"] = kwargs
+        return agent
+
+    def _get_prompt(pid):
+        seen["prompts"].append(pid)
+        return prompt_text
+
+    @contextmanager
+    def _conn():
+        yield MagicMock()
+
+    monkeypatch.setattr(hr, "get_prompt", _get_prompt)
+    monkeypatch.setattr(hr, "db_readonly", _conn)
+    monkeypatch.setattr(hr, "authorized_agent_sources", lambda _c, _row: (sources[0], sources))
+    monkeypatch.setattr(hr, "build_dispatcher", _dispatcher)
+    monkeypatch.setattr(hr, "ToolExecutor", lambda *a, **kw: tool_executor)
+    monkeypatch.setattr(hr.AgentCreator, "create_agent", classmethod(_create_agent))
+    config = {
+        "user_id": "owner-1", "id": "agent-1", "default_model_id": "m",
+        "agent_type": agent_type, "prompt_id": prompt_id, "source_id": sources[0]["id"],
+    }
+    with patch("docsgpt.core.model_utils.validate_model_id", return_value=True), \
+         patch("docsgpt.core.model_utils.get_provider_from_model_id", return_value="openai"), \
+         patch("docsgpt.core.model_utils.get_api_key_for_provider", return_value="k"), \
+         patch("docsgpt.utils.calculate_doc_token_budget", return_value=1000), \
+         patch("docsgpt.agents.headless_runner.QuotaService.check", return_value=None):
+        hr.run_agent_headless(config, QUERY, endpoint="webhook", **run_kwargs)
+    seen["searches"] = [c.args[0] for c in retriever.search.call_args_list]
+    return seen
+
+
+def _ids(entries) -> list:
+    return [entry["id"] for entry in entries]
+
+
+@pytest.mark.unit
+class TestHeadlessAgenticSources:
+    @pytest.mark.parametrize("agent_type", ["agentic", "research"])
+    def test_gets_internal_search_over_every_source_and_no_prefetch(self, monkeypatch, agent_type):
+        from docsgpt.agents.tools.internal_search import INTERNAL_TOOL_ID, add_internal_search_tool
+
+        seen = _run(monkeypatch, agent_type, [_source(SOURCE_1), _source(SOURCE_2), _source(SOURCE_3)])
+
+        assert seen["searches"] == []
+        assert seen["agent_kwargs"]["retrieved_docs"] == []
+        config = seen["agent_kwargs"]["retriever_config"]
+        assert _ids(config["sources"]) == [SOURCE_1, SOURCE_2, SOURCE_3]
+        assert config["source"] == {"active_docs": [SOURCE_1, SOURCE_2, SOURCE_3]}
+        assert config["agent_id"] == "agent-1"
+        assert config["source_owner_id"] == "owner-1"
+        tools: dict = {}
+        add_internal_search_tool(tools, config)
+        assert INTERNAL_TOOL_ID in tools
+
+    def test_uses_the_agentic_prompt_preset(self, monkeypatch):
+        seen = _run(monkeypatch, "agentic", [_source(SOURCE_1)])
+        assert seen["prompts"] == ["agentic_default"]
+
+    def test_mixed_exposure_prefetches_only_prefetch_sources(self, monkeypatch):
+        seen = _run(monkeypatch, "agentic", [_source(SOURCE_1), _source(SOURCE_2, "agentic_tool")])
+
+        assert seen["searches"] == [QUERY]
+        prefetch = seen["dispatchers"][-1]
+        assert _ids(prefetch["sources"]) == [SOURCE_1]
+        assert prefetch["source"] == {"active_docs": [SOURCE_1]}
+        config = seen["agent_kwargs"]["retriever_config"]
+        assert _ids(config["sources"]) == [SOURCE_2]
+        assert config["source"] == {"active_docs": [SOURCE_2]}
+
+
+@pytest.mark.unit
+class TestHeadlessClassicSources:
+    def test_prefetches_every_source_and_adds_no_search_tool(self, monkeypatch):
+        seen = _run(monkeypatch, "classic", [_source(SOURCE_1), _source(SOURCE_2)])
+
+        assert seen["searches"] == [QUERY]
+        assert _ids(seen["dispatchers"][-1]["sources"]) == [SOURCE_1, SOURCE_2]
+        assert "retriever_config" not in seen["agent_kwargs"]
+        assert seen["prompts"] == ["default"]
+
+    def test_agentic_tool_sources_get_the_search_tool(self, monkeypatch):
+        seen = _run(monkeypatch, "classic", [_source(SOURCE_1), _source(SOURCE_2, "agentic_tool")])
+
+        assert seen["searches"] == [QUERY]
+        assert _ids(seen["dispatchers"][-1]["sources"]) == [SOURCE_1]
+        assert _ids(seen["agent_kwargs"]["retriever_config"]["sources"]) == [SOURCE_2]
+
+    def test_the_conversation_keys_the_rerank_arm(self, monkeypatch):
+        # Every turn of a conversation lands in the same rerank rollout arm, run headless or not.
+        seen = _run(monkeypatch, "classic", [_source(SOURCE_1)], conversation_id="conv-1")
+        assert seen["dispatchers"][-1]["conversation_id"] == "conv-1"
+
+
+@pytest.mark.unit
+class TestHeadlessCitations:
+    """A scheduled or webhook run cites the way a chat turn of its prompt does."""
+
+    def test_the_built_in_prompt_with_sources_cites(self, monkeypatch):
+        from docsgpt.prompts.composer import compose_preset
+
+        seen = _run(
+            monkeypatch, "classic", [_source(SOURCE_1)], prompt_text=compose_preset("default")
+        )
+        kwargs = seen["agent_kwargs"]
+        assert "## Citations" in kwargs["prompt"]
+        assert kwargs["prompt_cites_sources"] is True
+
+    def test_a_plain_text_prompt_with_sources_cites(self, monkeypatch):
+        monkeypatch.setattr(
+            "docsgpt.agents.headless_runner.authorized_prompt_id", lambda pid, *_a: pid
+        )
+        seen = _run(
+            monkeypatch,
+            "classic",
+            [_source(SOURCE_1)],
+            prompt_id="custom-1",
+            prompt_text="You are Vicky, a terse support assistant.",
+        )
+        kwargs = seen["agent_kwargs"]
+        assert "You are Vicky" in kwargs["prompt"]
+        assert "## Citations" in kwargs["prompt"]
+        assert kwargs["prompt_cites_sources"] is True
+
+    def test_a_template_prompt_gets_nothing_added(self, monkeypatch):
+        seen = _run(
+            monkeypatch, "classic", [_source(SOURCE_1)], prompt_text="Today is {{ system.date }}."
+        )
+        kwargs = seen["agent_kwargs"]
+        assert "## Citations" not in kwargs["prompt"]
+        assert kwargs["prompt_cites_sources"] is False
+
+    def test_a_template_prompt_opts_in(self, monkeypatch):
+        seen = _run(
+            monkeypatch,
+            "agentic",
+            [_source(SOURCE_1, "agentic_tool")],
+            prompt_text="Acme.\n\n{{ source.citation_rules }}",
+        )
+        kwargs = seen["agent_kwargs"]
+        assert "## Citations" in kwargs["prompt"]
+        assert kwargs["prompt_cites_sources"] is True
+
+
+@pytest.mark.unit
+class TestHeadlessSearchOutcome:
+    """The run's agent learns which pre-fetched sources could not be searched."""
+
+    def test_the_retrievers_outcome_reaches_the_agent(self, monkeypatch):
+        from docsgpt.retriever.base import SearchOutcome
+
+        retriever = MagicMock(name="retriever")
+        retriever.search.return_value = []
+        retriever.last_outcome = SearchOutcome.of([SOURCE_1, SOURCE_2], [SOURCE_2])
+
+        seen = _run(monkeypatch, "classic", [_source(SOURCE_1), _source(SOURCE_2)], retriever=retriever)
+
+        assert seen["agent_kwargs"]["search_outcome"] == SearchOutcome((SOURCE_1, SOURCE_2), (SOURCE_2,))
+
+    def test_a_retrieval_that_raises_fails_every_prefetched_source(self, monkeypatch):
+        from docsgpt.retriever.base import SearchOutcome
+
+        retriever = MagicMock(name="retriever")
+        retriever.search.side_effect = RuntimeError("no embeddings worker answered")
+
+        seen = _run(
+            monkeypatch, "agentic", [_source(SOURCE_1), _source(SOURCE_2, "agentic_tool")], retriever=retriever
+        )
+
+        assert seen["agent_kwargs"]["search_outcome"] == SearchOutcome((SOURCE_1,), (SOURCE_1,))
+
+    def test_no_prefetch_hands_over_no_outcome(self, monkeypatch):
+        seen = _run(monkeypatch, "agentic", [_source(SOURCE_1)])
+
+        assert seen["agent_kwargs"]["search_outcome"] is None

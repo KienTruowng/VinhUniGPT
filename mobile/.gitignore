@@ -1,0 +1,13 @@
+node_modules/
+.expo/
+dist/
+coverage/
+/ios/
+/android/
+.env
+.env.*
+!.env.example
+*.ipa
+*.p12
+*.mobileprovision
+*.pem

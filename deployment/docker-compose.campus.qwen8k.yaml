@@ -1,0 +1,7 @@
+services:
+  backend:
+    environment:
+      LLM_NAME: qwen3.5:2b-vinhunigpt-8k
+  worker:
+    environment:
+      LLM_NAME: qwen3.5:2b-vinhunigpt-8k

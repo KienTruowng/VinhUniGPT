@@ -1,0 +1,9 @@
+# Additive revision for r27 binaries after a successful graph migration.
+# Keep this overlay conditional so a rollback from 0079 never runs 0080.
+services:
+  backend:
+    volumes:
+      - ../docsgpt/alembic/versions/0080_vinhgpt_regulation_graph.py:/app/docsgpt/alembic/versions/0080_vinhgpt_regulation_graph.py:ro
+  worker:
+    volumes:
+      - ../docsgpt/alembic/versions/0080_vinhgpt_regulation_graph.py:/app/docsgpt/alembic/versions/0080_vinhgpt_regulation_graph.py:ro

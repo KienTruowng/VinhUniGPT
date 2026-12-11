@@ -1,0 +1,525 @@
+"""Additional chunking strategies registered with ``ChunkerCreator``.
+
+Each strategy honours ``max_tokens`` / ``min_tokens`` and reuses the classic
+``Chunker``'s tiktoken encoding for token counting, so token budgets stay
+consistent across strategies. Selecting a strategy is ingest-time only;
+changing it requires a re-ingest (D8). Registered keys: ``recursive``,
+``markdown``, ``parent_child``, ``semantic``.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+from typing import List, Optional, Set
+
+from docsgpt.parser.chunking import Chunker
+from docsgpt.parser.chunking_creator import ChunkerCreator
+from docsgpt.parser.file.markdown_parser import MarkdownParser
+from docsgpt.parser.limits import MAX_CHUNK_TOKENS, SEMANTIC_EMBED_BATCH_SIZE
+from docsgpt.parser.schema.base import Document
+from docsgpt.parser.tokenization import get_token_counter, split_to_token_limit
+
+logger = logging.getLogger(__name__)
+
+
+class _BaseStrategyChunker:
+    """Shared token helpers for strategy chunkers.
+
+    Mirrors the classic ``Chunker`` constructor so the worker can build any
+    strategy with the same kwargs. ``chunking_strategy`` is accepted for
+    construction compatibility and not used for dispatch (dispatch lives in
+    ``ChunkerCreator``).
+    """
+
+    def __init__(
+        self,
+        chunking_strategy: str = "classic_chunk",
+        max_tokens: int = 2000,
+        min_tokens: int = 150,
+        duplicate_headers: bool = False,
+        chunk_overlap: int = 0,
+    ):
+        """Initialise chunker base settings.
+
+        Args:
+            chunking_strategy: Strategy name (for construction compatibility).
+            max_tokens: Maximum tokens allowed per chunk.
+            min_tokens: Minimum tokens allowed per chunk for merging.
+            duplicate_headers: Whether to duplicate section headers across chunks.
+            chunk_overlap: Number of tokens to overlap across adjacent chunks.
+        """
+        self.chunking_strategy = chunking_strategy
+        self.max_tokens = max(1, int(max_tokens))
+        self.min_tokens = max(0, int(min_tokens))
+        self.chunk_overlap = (
+            max(0, min(int(chunk_overlap), self.max_tokens - 1))
+            if self.max_tokens > 1
+            else 0
+        )
+        self.duplicate_headers = duplicate_headers
+        # Same unit as the embedding server counts in; see
+        # ``docsgpt.parser.tokenization``.
+        self.counter = get_token_counter()
+
+    def _token_count(self, text: str) -> int:
+        return self.counter.count(text)
+
+    def _split_by_tokens(self, text: str) -> List[str]:
+        """Split ``text`` into pieces no larger than ``max_tokens`` tokens."""
+        return split_to_token_limit(self.counter, text, self.max_tokens)
+
+    def _emit(self, base: Document, part_index: int, text: str) -> Document:
+        """Build a child Document carrying token_count and inherited info."""
+        return Document(
+            text=text,
+            doc_id=f"{base.doc_id}-{part_index}" if base.doc_id else None,
+            embedding=base.embedding,
+            extra_info={
+                **(base.extra_info or {}),
+                "token_count": self._token_count(text),
+            },
+        )
+
+    def _merge_to_min(self, pieces: List[str], joiner: str) -> List[str]:
+        """Accumulate pieces up to ``max_tokens``, flushing past ``min_tokens``."""
+        merged: List[str] = []
+        buffer = ""
+        for piece in pieces:
+            candidate = f"{buffer}{joiner}{piece}" if buffer else piece
+            if self._token_count(candidate) <= self.max_tokens:
+                buffer = candidate
+            else:
+                if buffer:
+                    merged.append(buffer)
+                buffer = piece
+            if buffer and self._token_count(buffer) >= self.min_tokens:
+                merged.append(buffer)
+                buffer = ""
+        if buffer:
+            merged.append(buffer)
+        return merged
+
+
+class RecursiveChunker(_BaseStrategyChunker):
+    """Split on a separator hierarchy, capping at ``max_tokens``.
+
+    Tries paragraph, line, sentence, and word boundaries before falling back to a
+    hard token split, and merges adjacent fragments while their combined size
+    stays under ``max_tokens`` respecting ``chunk_overlap`` so semantic context
+    survives chunk boundaries.
+    """
+
+    _SEPARATORS = ["\n\n", "\n", ". ", " "]
+
+    def _recursive_split(self, text: str, sep_idx: int) -> List[str]:
+        """Split text recursively using the separator hierarchy.
+
+        Args:
+            text: Input string to split.
+            sep_idx: Current index in ``_SEPARATORS`` to split on.
+
+        Returns:
+            List of string fragments each within target size limits.
+        """
+        target_size = (
+            max(1, self.chunk_overlap)
+            if self.chunk_overlap > 0
+            else self.max_tokens
+        )
+        if self._token_count(text) <= target_size:
+            return [text] if text.strip() else []
+        if sep_idx >= len(self._SEPARATORS):
+            if self._token_count(text) <= self.max_tokens:
+                return [text] if text.strip() else []
+            return [p for p in split_to_token_limit(self.counter, text, self.max_tokens) if p.strip()]
+        sep = self._SEPARATORS[sep_idx]
+        parts = text.split(sep)
+        out: List[str] = []
+        for i, part in enumerate(parts):
+            piece = part + sep if i < len(parts) - 1 else part
+            if not piece.strip():
+                continue
+            if self._token_count(piece) <= target_size:
+                out.append(piece)
+            else:
+                out.extend(self._recursive_split(piece, sep_idx + 1))
+        return out
+
+    def _merge_fragments(self, fragments: List[str]) -> List[str]:
+        """Merge fragments into chunks respecting max_tokens and chunk_overlap.
+
+        Args:
+            fragments: List of smaller string fragments to combine.
+
+        Returns:
+            List of chunk strings bounded by ``max_tokens`` with overlap.
+        """
+        if not fragments:
+            return []
+
+        frag_tokens = [self._token_count(f) for f in fragments]
+        chunks: List[str] = []
+        i = 0
+        n = len(fragments)
+
+        while i < n:
+            j = i
+            current_tokens = 0
+            while j < n:
+                if current_tokens + frag_tokens[j] <= self.max_tokens:
+                    current_tokens += frag_tokens[j]
+                    j += 1
+                else:
+                    break
+
+            if j == i:
+                chunk_text = fragments[i]
+                j = i + 1
+            else:
+                chunk_text = "".join(fragments[i:j])
+
+            if chunk_text.strip():
+                chunks.append(chunk_text)
+
+            if j >= n:
+                break
+
+            if self.chunk_overlap > 0:
+                budget = min(self.chunk_overlap, self.max_tokens - frag_tokens[j])
+                overlap_tokens = 0
+                next_i = j
+                if budget > 0:
+                    for k in range(j - 1, i, -1):
+                        cand = overlap_tokens + frag_tokens[k]
+                        if cand <= budget:
+                            overlap_tokens = cand
+                            next_i = k
+                        else:
+                            break
+                i = max(i + 1, next_i)
+            else:
+                i = j
+
+        return chunks
+
+    def _merge(self, fragments: List[str]) -> List[str]:
+        """Merge small fragments up to ``max_tokens`` respecting chunk_overlap.
+
+        Args:
+            fragments: List of smaller string fragments to combine.
+
+        Returns:
+            List of merged chunk strings.
+        """
+        return self._merge_fragments(fragments)
+
+    def _within_budget(self, chunks: List[str]) -> List[str]:
+        """Re-split any merged chunk whose own token count exceeds ``max_tokens``.
+
+        Merging adds up fragment counts, but tokens can merge differently across
+        a seam (cl100k counts ``" . \\r\\n"`` + ``"\\n\\n\\n"`` as 4, not 3), so a
+        joined chunk can land a token or two over budget.
+        """
+        bounded: List[str] = []
+        for text in chunks:
+            if self._token_count(text) > self.max_tokens:
+                bounded.extend(p for p in split_to_token_limit(self.counter, text, self.max_tokens) if p.strip())
+            else:
+                bounded.append(text)
+        return bounded
+
+    def chunk(self, documents: List[Document]) -> List[Document]:
+        """Split documents into chunks using recursive splitting with token overlap.
+
+        Args:
+            documents: List of input Document instances to chunk.
+
+        Returns:
+            List of chunked Document instances.
+        """
+        processed: List[Document] = []
+        for doc in documents:
+            if not doc.text or not doc.text.strip():
+                continue
+            if self._token_count(doc.text) <= self.max_tokens:
+                processed.append(self._emit(doc, 0, doc.text))
+                continue
+            fragments = self._recursive_split(doc.text, 0)
+            for idx, text in enumerate(self._within_budget(self._merge(fragments))):
+                processed.append(self._emit(doc, idx, text))
+        return processed
+
+
+class MarkdownChunker(_BaseStrategyChunker):
+    """Split on markdown heading boundaries, then token-cap oversized sections.
+
+    Each ``^#{1,6}\\s`` heading outside a fenced code block starts a new
+    section; sections over ``max_tokens`` are further split by token window
+    so no chunk exceeds the cap.
+    """
+
+    _HEADING = re.compile(r"^#{1,6}\s", re.MULTILINE)
+
+    @staticmethod
+    def _fenced_line_starts(text: str) -> Set[int]:
+        """Offsets of the lines that sit inside a fenced code block.
+
+        Args:
+            text: The markdown text being split into sections.
+
+        Returns:
+            The start offset of every line after an open fence, up to and including its closing fence.
+        """
+        starts: Set[int] = set()
+        open_fence: Optional[str] = None
+        offset = 0
+        for line in text.split("\n"):
+            if open_fence is not None:
+                starts.add(offset)
+            open_fence = MarkdownParser._next_fence_state(line, open_fence)
+            offset += len(line) + 1
+        return starts
+
+    def _sections(self, text: str) -> List[str]:
+        # A "#" line inside a fenced code block is code (a shell comment, say), not a heading.
+        code_lines = self._fenced_line_starts(text)
+        boundaries = [m.start() for m in self._HEADING.finditer(text) if m.start() not in code_lines]
+        if not boundaries:
+            return [text] if text.strip() else []
+        if boundaries[0] != 0:
+            boundaries = [0] + boundaries
+        sections = []
+        for i, start in enumerate(boundaries):
+            end = boundaries[i + 1] if i + 1 < len(boundaries) else len(text)
+            section = text[start:end]
+            if section.strip():
+                sections.append(section)
+        return sections
+
+    def chunk(self, documents: List[Document]) -> List[Document]:
+        processed: List[Document] = []
+        for doc in documents:
+            part_index = 0
+            for section in self._sections(doc.text):
+                if self._token_count(section) <= self.max_tokens:
+                    processed.append(self._emit(doc, part_index, section))
+                    part_index += 1
+                else:
+                    for piece in self._split_by_tokens(section):
+                        if not piece.strip():
+                            continue
+                        processed.append(self._emit(doc, part_index, piece))
+                        part_index += 1
+        return processed
+
+
+class ParentChildChunker(_BaseStrategyChunker):
+    """Emit small child chunks for embedding with a larger parent window.
+
+    The document is first split into parent windows of ``max_tokens`` tokens;
+    each window is then split into children of ``min_tokens`` (a sane floor of
+    50) tokens. Each child stashes its parent window text in
+    ``extra_info["parent_text"]`` so retrieval can expand to the parent later.
+    The child text is what gets embedded; ``parent_text`` rides through
+    ``Document.to_vector_format`` into vector-store metadata.
+    """
+
+    def _child_size(self) -> int:
+        size = self.min_tokens if self.min_tokens > 0 else 50
+        return min(size, self.max_tokens)
+
+    def chunk(self, documents: List[Document]) -> List[Document]:
+        processed: List[Document] = []
+        child_size = self._child_size()
+        for doc in documents:
+            part_index = 0
+            for parent_text in self._split_by_tokens(doc.text):
+                if not parent_text.strip():
+                    continue
+                for child_text in split_to_token_limit(
+                    self.counter, parent_text, child_size
+                ):
+                    if not child_text.strip():
+                        continue
+                    child = Document(
+                        text=child_text,
+                        doc_id=(
+                            f"{doc.doc_id}-{part_index}" if doc.doc_id else None
+                        ),
+                        embedding=doc.embedding,
+                        extra_info={
+                            **(doc.extra_info or {}),
+                            "token_count": self.counter.count(child_text),
+                            "parent_text": parent_text,
+                        },
+                    )
+                    processed.append(child)
+                    part_index += 1
+        return processed
+
+
+class SemanticChunker(_BaseStrategyChunker):
+    """Group adjacent sentences by embedding similarity into coherent chunks.
+
+    Sentences are embedded in one batched call and split where the cosine
+    distance between consecutive sentences crosses a high percentile, so
+    chunk boundaries fall at topic shifts. Chunks are then token-capped at
+    ``max_tokens`` and merged up to clear ``min_tokens``. Any failure (too
+    few sentences, embedding error, degenerate distances) falls back to
+    ``RecursiveChunker`` so ingest never crashes.
+    """
+
+    _SENTENCE = re.compile(r"(?<=[.!?])\s+")
+    _PERCENTILE = 95.0
+
+    def __init__(
+        self,
+        chunking_strategy: str = "classic_chunk",
+        max_tokens: int = 2000,
+        min_tokens: int = 150,
+        duplicate_headers: bool = False,
+        chunk_overlap: int = 0,
+    ) -> None:
+        """Build a semantic chunker with the embedding ceiling enforced."""
+        super().__init__(
+            chunking_strategy=chunking_strategy,
+            max_tokens=min(int(max_tokens), MAX_CHUNK_TOKENS),
+            min_tokens=min_tokens,
+            duplicate_headers=duplicate_headers,
+            chunk_overlap=chunk_overlap,
+        )
+
+    def _split_sentences(self, text: str) -> List[str]:
+        sentences: List[str] = []
+        cursor = 0
+        for match in self._SENTENCE.finditer(text):
+            sentences.append(text[cursor : match.end()])
+            cursor = match.end()
+        if cursor < len(text):
+            sentences.append(text[cursor:])
+        return [sentence for sentence in sentences if sentence]
+
+    def _fallback(self, documents: List[Document]) -> List[Document]:
+        recursive = RecursiveChunker(
+            chunking_strategy=self.chunking_strategy,
+            max_tokens=self.max_tokens,
+            min_tokens=self.min_tokens,
+            chunk_overlap=self.chunk_overlap,
+            duplicate_headers=self.duplicate_headers,
+        )
+        recursive.counter = self.counter
+        return recursive.chunk(documents)
+
+    def _breakpoints(self, embeddings) -> set:
+        """Indices after which a new chunk starts, from high-distance gaps."""
+        import numpy as np
+
+        matrix = np.asarray(embeddings, dtype=np.float64)
+        if matrix.ndim != 2 or matrix.shape[0] < 2:
+            return set()
+        norms = np.linalg.norm(matrix, axis=1)
+        norms[norms == 0] = 1.0
+        unit = matrix / norms[:, None]
+        sims = np.sum(unit[:-1] * unit[1:], axis=1)
+        distances = 1.0 - sims
+        if not np.all(np.isfinite(distances)):
+            raise ValueError("non-finite semantic distances")
+        if float(distances.max()) <= float(distances.min()):
+            return set()
+        threshold = np.percentile(distances, self._PERCENTILE)
+        return {int(i) for i in np.where(distances >= threshold)[0]}
+
+    def _group(self, sentences: List[str], breakpoints: set) -> List[str]:
+        groups: List[str] = []
+        current: List[str] = []
+        for idx, sentence in enumerate(sentences):
+            current.append(sentence)
+            if idx in breakpoints:
+                groups.append("".join(current))
+                current = []
+        if current:
+            groups.append("".join(current))
+        return groups
+
+    def _enforce_tokens(self, groups: List[str]) -> List[str]:
+        """Hard-split groups over ``max_tokens`` then merge to clear min."""
+        capped: List[str] = []
+        for group in groups:
+            if self._token_count(group) <= self.max_tokens:
+                capped.append(group)
+            else:
+                capped.extend(p for p in self._split_by_tokens(group) if p)
+        return self._merge_to_min(capped, "")
+
+    def _embedding_inputs(self, sentences: List[str]) -> List[str]:
+        """Split sentences into inputs that are individually safe to embed."""
+        limit = min(self.max_tokens, MAX_CHUNK_TOKENS)
+        inputs: List[str] = []
+        for sentence in sentences:
+            if self._token_count(sentence) <= limit:
+                inputs.append(sentence)
+            else:
+                inputs.extend(
+                    piece
+                    for piece in split_to_token_limit(self.counter, sentence, limit)
+                    if piece
+                )
+        return inputs
+
+    @staticmethod
+    def _embed_in_batches(embeddings_client, inputs: List[str]):
+        """Embed a bounded number of sentence inputs per provider call."""
+        vectors = []
+        for start in range(0, len(inputs), SEMANTIC_EMBED_BATCH_SIZE):
+            batch = inputs[start : start + SEMANTIC_EMBED_BATCH_SIZE]
+            batch_vectors = embeddings_client.embed_documents(batch)
+            if len(batch_vectors) != len(batch):
+                raise ValueError("embedding provider returned the wrong vector count")
+            vectors.extend(batch_vectors)
+        return vectors
+
+    def _chunk_text(self, text: str) -> List[str]:
+        sentences = self._split_sentences(text)
+        if len(sentences) < 2:
+            raise ValueError("too few sentences for semantic chunking")
+        from docsgpt.vectorstore.base import get_embeddings
+
+        sentences = self._embedding_inputs(sentences)
+        embeddings = self._embed_in_batches(get_embeddings(), sentences)
+        breakpoints = self._breakpoints(embeddings)
+        groups = self._group(sentences, breakpoints)
+        return [g for g in self._enforce_tokens(groups) if g.strip()]
+
+    def chunk(self, documents: List[Document]) -> List[Document]:
+        processed: List[Document] = []
+        for doc in documents:
+            try:
+                texts = self._chunk_text(doc.text)
+            except Exception as exc:
+                logger.warning(
+                    "Semantic chunking failed (%s); falling back to recursive.",
+                    exc,
+                )
+                processed.extend(self._fallback([doc]))
+                continue
+            for idx, text in enumerate(texts):
+                processed.append(self._emit(doc, idx, text))
+        return processed
+
+
+ChunkerCreator.register("recursive", RecursiveChunker)
+ChunkerCreator.register("recursive_chunk", RecursiveChunker)
+ChunkerCreator.register("markdown", MarkdownChunker)
+ChunkerCreator.register("parent_child", ParentChildChunker)
+ChunkerCreator.register("semantic", SemanticChunker)
+
+# Reuse the classic Chunker reference so this module can be the single import
+# that pulls every strategy into the registry.
+__all__ = [
+    "RecursiveChunker",
+    "MarkdownChunker",
+    "ParentChildChunker",
+    "SemanticChunker",
+    "Chunker",
+]

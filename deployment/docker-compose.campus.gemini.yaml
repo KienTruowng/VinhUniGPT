@@ -1,0 +1,38 @@
+# Apply after docker-compose.campus.yaml only for an authorized egress window.
+services:
+  backend:
+    env_file:
+      - ../.env.gemini.local
+    environment:
+      VINHGPT_GEMINI_EGRESS_APPROVED: "true"
+    networks: [campus, gemini_egress]
+    extra_hosts:
+      generativelanguage.googleapis.com: 172.30.109.2
+    depends_on:
+      gemini-gateway:
+        condition: service_started
+
+  gemini-gateway:
+    image: haproxy:3.2-alpine@sha256:6e68cf7542cc9e23f052ce6bf95af9d3373685fe1f766caa58a6620188f34099
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    sysctls:
+      net.ipv4.ip_forward: "0"
+    volumes:
+      - ./campus-gemini-haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    networks:
+      gemini_egress:
+        ipv4_address: 172.30.109.2
+      default: {}
+
+networks:
+  gemini_egress:
+    internal: true
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.30.109.0/28

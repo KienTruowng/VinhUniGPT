@@ -1,0 +1,682 @@
+"""Admin connector policies, sharing modes and connector attribution."""
+
+from __future__ import annotations
+
+import json
+from contextlib import contextmanager
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import pytest
+from flask import Flask
+from sqlalchemy import text
+
+from docsgpt.connectors import catalog, service
+from docsgpt.security.encryption import encrypt_json
+
+
+@pytest.fixture
+def app():
+    return Flask(__name__)
+
+
+@contextmanager
+def _db(conn):
+    @contextmanager
+    def _yield():
+        yield conn
+
+    modules = (
+        "docsgpt.connectors.service",
+        "docsgpt.connectors.resolve",
+        "docsgpt.connectors.attribution",
+        "docsgpt.api.connector.connections",
+        "docsgpt.api.admin.connectors",
+        "docsgpt.api.user.tools.mcp",
+    )
+    patches = []
+    for module in modules:
+        for name in ("db_session", "db_readonly"):
+            target = f"{module}.{name}"
+            try:
+                patches.append(patch(target, _yield))
+                patches[-1].start()
+            except AttributeError:
+                patches.pop()
+    try:
+        yield
+    finally:
+        for p in patches:
+            p.stop()
+
+
+def _connection(conn, user="alice", provider="telegram", status="connected", auth_kind="api_key",
+                server_url=None, secrets=None, connector_key=None) -> str:
+    """A connection row; ``connector_key`` defaults to ``provider`` as an API-key row stores it."""
+    return str(conn.execute(
+        text(
+            "INSERT INTO connector_sessions (user_id, provider, connector_key, auth_kind, status, account_label, "
+            "server_url, encrypted_credentials) VALUES (:u, :p, :k, :a, :s, :l, :url, :e) RETURNING id"
+        ),
+        {"u": user, "p": provider, "k": connector_key or provider, "a": auth_kind, "s": status,
+         "l": f"{user}@example.com", "url": server_url,
+         "e": encrypt_json(secrets or {"credentials": {"token": "tok"}}, user)},
+    ).scalar())
+
+
+def _call(app, resource, method, path, *, user="alice", body=None, roles=None, args=()):
+    with app.test_request_context(path, method=method.upper(), json=body):
+        from flask import request
+
+        request.decoded_token = {"sub": user, "roles": roles or ["user"]} if user else None
+        return getattr(resource(), method)(*args)
+
+
+class TestPresets:
+    def test_presets_are_in_the_catalog(self):
+        presets = [d for d in catalog.all_definitions() if d.publisher == "preset"]
+        assert {p.key for p in presets} >= {"mcp:notion", "mcp:linear", "mcp:excalidraw"}
+        for preset in presets:
+            assert preset.mcp_url.startswith("https://")
+            assert preset.auth_kind in ("mcp_oauth", "mcp", "none")
+            assert preset.tool_templates == ("mcp_tool",)
+
+    def test_existing_mcp_connection_maps_to_its_preset(self):
+        row = {"provider": "mcp:https://mcp.linear.app", "server_url": "https://mcp.linear.app",
+               "connector_key": "custom_mcp"}
+        assert catalog.connector_key_for_row(row) == "mcp:linear"
+
+    def test_a_new_preset_does_not_revive_a_disabled_custom_connection(
+        self, app, pg_conn, tmp_path, monkeypatch,
+    ):
+        """Shipping a preset must not re-enable a custom server an admin turned off.
+
+        A custom MCP connection is stored as ``custom_mcp``. Once a preset
+        claims its origin the row is *reported* as that preset, and a preset
+        needs no server settings, so it is on by default. Policy must not
+        follow that far: the admin switched off the connector this row is
+        stored under, and nobody signed in again, so the connection stays
+        unavailable while custom MCP is off. What lifts that is the admin
+        turning custom MCP back on, or the connection being re-established
+        under the preset — never the preset merely shipping, which is what
+        this test pins.
+        """
+        from docsgpt.api.admin.connectors import AdminConnectorsResource
+        from docsgpt.connectors.resolve import resolve_connection
+        from docsgpt.storage.db.repositories.connector_sessions import ConnectorSessionsRepository
+
+        connection_id = _connection(
+            pg_conn, provider="mcp:https://mcp.example.com", auth_kind="mcp_oauth",
+            server_url="https://mcp.example.com", connector_key="custom_mcp",
+            secrets={"tokens": {"access_token": "tok"}},
+        )
+        resource = {"connection_id": connection_id, "user_id": "alice"}
+
+        with _db(pg_conn):
+            # Turned off the way an admin does it, through the admin endpoint.
+            resp = _call(app, AdminConnectorsResource, "put", "/api/admin/connectors",
+                         roles=["admin"], body={"allow_custom_mcp": False})
+            assert resp.status_code == 200
+            before = resolve_connection(resource, "alice")
+        assert before.connector_key == "custom_mcp"
+        assert before.enabled is False
+        assert before.available is False
+
+        (tmp_path / "example.yaml").write_text(
+            "key: mcp:example\n"
+            "name: Example\n"
+            "description: Example records.\n"
+            "icon: example\n"
+            "category: knowledge\n"
+            "mcp_url: https://mcp.example.com/mcp\n"
+            "auth_kind: mcp_oauth\n",
+            encoding="utf-8",
+        )
+        monkeypatch.setattr(catalog, "_PRESETS_DIR", tmp_path)
+        catalog.reset_registry_for_tests()
+        try:
+            with _db(pg_conn):
+                after = resolve_connection(resource, "alice")
+            # Identity still follows the server: the row is the preset's now.
+            assert after.connector_key == "mcp:example"
+            # ...but the admin's decision survives the preset shipping.
+            assert after.enabled is False
+            assert after.available is False
+            # The gate the worker and background access checks use agrees,
+            # so a sync or a scheduled run cannot reach it either.
+            row = ConnectorSessionsRepository(pg_conn).get(connection_id)
+            assert service.connector_enabled(pg_conn, row) is False
+        finally:
+            catalog.reset_registry_for_tests()
+
+
+class TestAdminPolicies:
+    def test_requires_admin(self, app, pg_conn):
+        from docsgpt.api.admin.connectors import AdminConnectorsResource
+
+        with _db(pg_conn):
+            resp = _call(app, AdminConnectorsResource, "get", "/api/admin/connectors")
+        assert resp.status_code == 403
+
+    def test_lists_setup_state_without_values(self, app, pg_conn, monkeypatch):
+        from docsgpt.api.admin.connectors import AdminConnectorsResource
+        from docsgpt.core.settings import settings
+
+        monkeypatch.setattr(settings, "GOOGLE_CLIENT_ID", "secret-client-id")
+        monkeypatch.setattr(settings, "GOOGLE_CLIENT_SECRET", None)
+        _connection(pg_conn, provider="google_drive", auth_kind="oauth")
+        with _db(pg_conn):
+            resp = _call(app, AdminConnectorsResource, "get", "/api/admin/connectors", roles=["admin"])
+        payload = resp.get_json()
+        drive = next(c for c in payload["connectors"] if c["key"] == "google_drive")
+        assert drive["required_settings"] == [
+            {"name": "GOOGLE_CLIENT_ID", "set": True}, {"name": "GOOGLE_CLIENT_SECRET", "set": False},
+        ]
+        assert drive["connection_count"] == 1
+        # Sync-only: the page shows no sharing policy for it.
+        assert drive["capabilities"] == ["sync"]
+        assert "secret-client-id" not in json.dumps(payload)
+        assert payload["allow_custom_mcp"] is True
+
+    @pytest.mark.parametrize(
+        ("auth_type", "default_key", "blocked"),
+        [("session_jwt", True, True), (None, True, False), ("session_jwt", False, False)],
+    )
+    def test_says_when_connections_are_blocked(self, app, pg_conn, monkeypatch, auth_type, default_key, blocked):
+        """Connects are refused only on a multi-user install still on the public default key."""
+        from docsgpt.api.admin import connectors as admin_connectors
+        from docsgpt.core.settings import settings
+
+        monkeypatch.setattr(settings, "AUTH_TYPE", auth_type)
+        monkeypatch.setattr(admin_connectors, "is_default_encryption_key", lambda: default_key)
+        monkeypatch.setattr("docsgpt.security.encryption.is_default_encryption_key", lambda: default_key)
+        with _db(pg_conn):
+            resp = _call(
+                app, admin_connectors.AdminConnectorsResource, "get", "/api/admin/connectors", roles=["admin"],
+            )
+        payload = resp.get_json()
+        assert payload["default_encryption_key"] is default_key
+        assert payload["connections_blocked"] is blocked
+
+    def test_github_is_ready_and_lists_its_optional_app_settings(self, app, pg_conn, monkeypatch):
+        """Tokens need no setup; the GitHub App settings only add Sign in with GitHub."""
+        from docsgpt.api.admin.connectors import AdminConnectorsResource
+        from docsgpt.core.settings import settings
+
+        monkeypatch.setattr(settings, "GITHUB_CLIENT_ID", "Iv1.secret-client")
+        monkeypatch.setattr(settings, "GITHUB_CLIENT_SECRET", None)
+        monkeypatch.setattr(settings, "GITHUB_APP_SLUG", None)
+        with _db(pg_conn):
+            resp = _call(app, AdminConnectorsResource, "get", "/api/admin/connectors", roles=["admin"])
+        payload = resp.get_json()
+        github = next(c for c in payload["connectors"] if c["key"] == "github")
+        assert github["configured"] is True and github["enabled"] is True
+        assert github["required_settings"] == []
+        assert github["oauth_settings"] == [
+            {"name": "GITHUB_CLIENT_ID", "set": True},
+            {"name": "GITHUB_CLIENT_SECRET", "set": False},
+            {"name": "GITHUB_APP_SLUG", "set": False},
+        ]
+        assert github["oauth_configured"] is False
+        assert "Iv1.secret-client" not in json.dumps(payload)
+        drive = next(c for c in payload["connectors"] if c["key"] == "google_drive")
+        assert drive["oauth_settings"] == [] and drive["oauth_configured"] is False
+
+    def test_disable_connector_and_custom_mcp(self, app, pg_conn):
+        from docsgpt.api.admin.connectors import AdminConnectorsResource
+
+        with _db(pg_conn):
+            resp = _call(app, AdminConnectorsResource, "put", "/api/admin/connectors", roles=["admin"], body={
+                "policies": {"telegram": {"enabled": False, "credential_mode": "member"}},
+                "allow_custom_mcp": False,
+            })
+            assert resp.status_code == 200
+            entries = {e["key"]: e for e in service.catalog_for_user(pg_conn, "bob", is_admin=False)}
+            assert "telegram" not in entries
+            assert "custom_mcp" not in entries
+            with pytest.raises(service.ConnectorDisabled):
+                service.create_api_key_connection(
+                    pg_conn, "bob", catalog.get_definition("telegram"), {"token": "long-enough-token"},
+                )
+
+    def test_a_policy_change_is_audited(self, app, pg_conn):
+        """Admin mutations go to auth_events, so the activity feed shows who switched a connector off."""
+        from docsgpt.api.admin.connectors import AdminConnectorsResource
+
+        with _db(pg_conn):
+            resp = _call(app, AdminConnectorsResource, "put", "/api/admin/connectors", roles=["admin"], body={
+                "policies": {"telegram": {"enabled": False, "credential_mode": "member"}},
+                "allow_custom_mcp": False,
+            })
+        assert resp.status_code == 200
+        rows = pg_conn.execute(
+            text("SELECT user_id, actor_id, target_id, metadata FROM auth_events WHERE event = 'connector_policy_set'")
+        ).fetchall()
+        assert len(rows) == 1
+        user_id, actor_id, target_id, metadata = rows[0]
+        assert user_id == "alice" and actor_id == "alice" and target_id is None
+        assert metadata["policies"] == {"telegram": {"enabled": False, "credential_mode": "member"}}
+        assert metadata["allow_custom_mcp"] is False
+        assert metadata["by"] == "alice" and metadata["via"] == "admin_api"
+
+    def test_a_put_that_changes_nothing_is_not_audited(self, app, pg_conn):
+        from docsgpt.api.admin.connectors import AdminConnectorsResource
+
+        body = {"policies": {"telegram": {"enabled": False}}, "allow_custom_mcp": False}
+        with _db(pg_conn):
+            for _ in range(2):
+                resp = _call(app, AdminConnectorsResource, "put", "/api/admin/connectors", roles=["admin"], body=body)
+                assert resp.status_code == 200
+            resp = _call(app, AdminConnectorsResource, "put", "/api/admin/connectors", roles=["admin"],
+                         body={"policies": {}})
+            assert resp.status_code == 200
+        rows = pg_conn.execute(
+            text("SELECT metadata FROM auth_events WHERE event = 'connector_policy_set'")
+        ).fetchall()
+        assert len(rows) == 1
+        assert rows[0][0]["changes"] == {
+            "telegram": {"enabled": [True, False]},
+            "allow_custom_mcp": [True, False],
+        }
+
+    def test_a_rejected_policy_change_is_not_audited(self, app, pg_conn):
+        from docsgpt.api.admin.connectors import AdminConnectorsResource
+
+        with _db(pg_conn):
+            resp = _call(app, AdminConnectorsResource, "put", "/api/admin/connectors", roles=["admin"], body={
+                "policies": {"no-such-connector": {"enabled": False}},
+            })
+        assert resp.status_code == 400
+        count = pg_conn.execute(text("SELECT count(*) FROM auth_events WHERE event = 'connector_policy_set'"))
+        assert count.scalar() == 0
+
+    def test_a_preset_server_on_a_key_follows_the_preset_switch(self, app, pg_conn):
+        """A key-based connection to a preset's server is that preset, not a
+        custom server: turning custom servers off leaves it alone, and turning
+        the preset off stops it."""
+        from docsgpt.api.admin.connectors import AdminConnectorsResource
+
+        linear = catalog.get_definition("mcp:linear")
+        custom = catalog.get_definition("custom_mcp")
+        with _db(pg_conn):
+            _call(app, AdminConnectorsResource, "put", "/api/admin/connectors", roles=["admin"], body={
+                "policies": {}, "allow_custom_mcp": False,
+            })
+            row, _ = service.create_api_key_connection(
+                pg_conn, "bob", custom, {"api_key": "lin-key-123456"}, server_url=linear.mcp_base_url,
+            )
+            assert catalog.connector_key_for_row(row) == "mcp:linear"
+            with pytest.raises(service.ConnectorDisabled):
+                service.create_api_key_connection(
+                    pg_conn, "bob", custom, {"api_key": "other-key-123456"}, server_url="https://mcp.example.com",
+                )
+            _call(app, AdminConnectorsResource, "put", "/api/admin/connectors", roles=["admin"], body={
+                "policies": {"mcp:linear": {"enabled": False}}, "allow_custom_mcp": True,
+            })
+            with pytest.raises(service.ConnectorDisabled):
+                service.create_api_key_connection(
+                    pg_conn, "bob", custom, {"api_key": "lin-key-654321"}, server_url=linear.mcp_base_url,
+                )
+
+    def test_unconfigured_connectors_are_off_until_an_admin_turns_them_on(self, app, pg_conn, monkeypatch):
+        from docsgpt.api.admin.connectors import AdminConnectorsResource
+        from docsgpt.core.settings import settings
+
+        monkeypatch.setattr(settings, "MICROSOFT_CLIENT_ID", None)
+        with _db(pg_conn):
+            before = _call(app, AdminConnectorsResource, "get", "/api/admin/connectors", roles=["admin"]).get_json()
+            # Changing only the sharing mode must not switch it on.
+            _call(app, AdminConnectorsResource, "put", "/api/admin/connectors", roles=["admin"],
+                  body={"policies": {"share_point": {"credential_mode": "member"}}})
+            middle = _call(app, AdminConnectorsResource, "get", "/api/admin/connectors", roles=["admin"]).get_json()
+            _call(app, AdminConnectorsResource, "put", "/api/admin/connectors", roles=["admin"],
+                  body={"policies": {"share_point": {"enabled": True}}})
+            after = _call(app, AdminConnectorsResource, "get", "/api/admin/connectors", roles=["admin"]).get_json()
+
+        def enabled(payload, key):
+            return next(c for c in payload["connectors"] if c["key"] == key)["enabled"]
+
+        assert enabled(before, "share_point") is False
+        assert enabled(before, "telegram") is True
+        assert enabled(middle, "share_point") is False
+        assert enabled(after, "share_point") is True
+
+    def test_rejects_unknown_connector(self, app, pg_conn):
+        from docsgpt.api.admin.connectors import AdminConnectorsResource
+
+        with _db(pg_conn):
+            resp = _call(app, AdminConnectorsResource, "put", "/api/admin/connectors", roles=["admin"],
+                         body={"policies": {"nope": {"enabled": False}}})
+        assert resp.status_code == 400
+
+    def test_custom_mcp_switch_is_enforced_server_side(self, app, pg_conn):
+        from docsgpt.api.user.tools.mcp import TestMCPServerConfig
+        from docsgpt.storage.db.repositories.app_metadata import AppMetadataRepository
+
+        AppMetadataRepository(pg_conn).set("connectors.allow_custom_mcp", "false")
+        with _db(pg_conn), patch("docsgpt.api.user.tools.mcp._validate_mcp_server_url"):
+            custom = _call(app, TestMCPServerConfig, "post", "/api/mcp_server/test",
+                           body={"config": {"server_url": "https://tools.example.com/mcp"}})
+        assert custom.status_code == 403
+
+    def test_disabled_connector_stops_existing_tools(self, pg_conn):
+        from docsgpt.connectors.resolve import resolve_connection
+        from docsgpt.storage.db.repositories.connector_policies import ConnectorPoliciesRepository
+
+        cid = _connection(pg_conn)
+        ConnectorPoliciesRepository(pg_conn).upsert("telegram", enabled=False)
+        with _db(pg_conn):
+            resolved = resolve_connection({"connection_id": cid, "user_id": "alice"}, "alice")
+        assert resolved.available is False
+
+    def test_forced_member_mode_overrides_the_share(self, pg_conn):
+        from docsgpt.connectors.resolve import resolve_connection
+        from docsgpt.storage.db.repositories.connector_policies import ConnectorPoliciesRepository
+
+        owner = _connection(pg_conn)
+        bobs = _connection(pg_conn, user="bob")
+        ConnectorPoliciesRepository(pg_conn).upsert("telegram", credential_mode="member")
+        with _db(pg_conn):
+            resolved = resolve_connection(
+                {"connection_id": owner, "user_id": "alice", "credential_mode": "owner"}, "bob",
+            )
+        assert resolved.connection_id == bobs
+
+
+class TestCredentialMode:
+    def _tool(self, conn, cid, user="alice"):
+        return str(conn.execute(
+            text("INSERT INTO user_tools (user_id, name, connection_id) VALUES (:u, 'telegram', CAST(:c AS uuid)) "
+                 "RETURNING id"),
+            {"u": user, "c": cid},
+        ).scalar())
+
+    def test_owner_sets_member_mode(self, app, pg_conn):
+        from docsgpt.api.connector.connections import ToolCredentialMode
+
+        tool = self._tool(pg_conn, _connection(pg_conn))
+        with _db(pg_conn):
+            resp = _call(app, ToolCredentialMode, "put", "/x", body={"mode": "member"}, args=[tool])
+        assert resp.status_code == 200
+        mode = pg_conn.execute(text("SELECT credential_mode FROM user_tools WHERE id = CAST(:i AS uuid)"),
+                               {"i": tool}).scalar()
+        assert mode == "member"
+
+    def test_other_users_cannot(self, app, pg_conn):
+        from docsgpt.api.connector.connections import ToolCredentialMode
+
+        tool = self._tool(pg_conn, _connection(pg_conn))
+        with _db(pg_conn):
+            resp = _call(app, ToolCredentialMode, "put", "/x", user="bob", body={"mode": "member"}, args=[tool])
+        assert resp.status_code == 404
+
+    def test_forced_policy_wins(self, app, pg_conn):
+        from docsgpt.api.connector.connections import ToolCredentialMode
+        from docsgpt.storage.db.repositories.connector_policies import ConnectorPoliciesRepository
+
+        tool = self._tool(pg_conn, _connection(pg_conn))
+        ConnectorPoliciesRepository(pg_conn).upsert("telegram", credential_mode="owner")
+        with _db(pg_conn):
+            resp = _call(app, ToolCredentialMode, "put", "/x", body={"mode": "member"}, args=[tool])
+        assert resp.status_code == 409
+        assert resp.get_json()["mode"] == "owner"
+
+
+def _executor(user):
+    from docsgpt.agents.tool_executor import ToolExecutor
+
+    return ToolExecutor(user=user)
+
+
+def _pause(executor, tool, action_name):
+    with patch("docsgpt.agents.tool_executor.ToolActionParser") as parser:
+        parser.return_value.parse_args.return_value = ("t1", action_name, {})
+        return executor.check_pause(
+            {"t1": tool}, SimpleNamespace(id="c1", name=action_name, thought_signature=None), "OpenAILLM",
+        )
+
+
+class TestSharedWrites:
+    def _tool(self, cid):
+        return {
+            "id": "tool-1",
+            "user_id": "alice",
+            "name": "postgres",
+            "config": {},
+            "connection_id": cid,
+            "credential_mode": "owner",
+            "actions": [
+                {"name": "postgres_execute_sql", "access": "write", "require_approval": False, "active": True},
+                {"name": "postgres_get_schema", "access": "read", "require_approval": False, "active": True},
+            ],
+        }
+
+    def test_member_on_owners_account_must_approve_writes(self, pg_conn):
+        cid = _connection(pg_conn, provider="postgres")
+        with _db(pg_conn):
+            pause = _pause(_executor("bob"), self._tool(cid), "postgres_execute_sql")
+        assert pause["pause_type"] == "awaiting_approval"
+
+    def test_member_reads_are_not_gated(self, pg_conn):
+        cid = _connection(pg_conn, provider="postgres")
+        with _db(pg_conn):
+            assert _pause(_executor("bob"), self._tool(cid), "postgres_get_schema") is None
+
+    def test_owner_keeps_their_own_choice(self, pg_conn):
+        cid = _connection(pg_conn, provider="postgres")
+        with _db(pg_conn):
+            assert _pause(_executor("alice"), self._tool(cid), "postgres_execute_sql") is None
+
+
+class TestAttribution:
+    def test_tool_call_events_name_the_connector_not_the_account(self, pg_conn):
+        cid = _connection(pg_conn, provider="mcp:https://mcp.notion.com", auth_kind="mcp_oauth",
+                          server_url="https://mcp.notion.com", secrets={"tokens": {"access_token": "t"}})
+        # MCP rows are stored as custom_mcp and named after their preset.
+        pg_conn.execute(text("UPDATE connector_sessions SET connector_key = 'custom_mcp' WHERE id = CAST(:i AS uuid)"),
+                        {"i": cid})
+        executor = _executor("alice")
+        tool = {
+            "id": "tool-1", "user_id": "alice", "name": "mcp_tool", "connection_id": cid,
+            "config": {"server_url": "https://mcp.notion.com/mcp", "auth_type": "oauth"},
+            "actions": [{"name": "search", "active": True, "parameters": {"properties": {}},
+                         "annotations": {"readOnlyHint": True}}],
+        }
+        fake_tool = SimpleNamespace(execute_action=lambda *a, **k: "ok", config={})
+        call = SimpleNamespace(id="c1", name="search", arguments="{}", thought_signature=None)
+        with _db(pg_conn), patch("docsgpt.agents.tool_executor.ToolActionParser") as parser, patch.object(
+            type(executor), "_get_or_load_tool", return_value=fake_tool
+        ), patch("docsgpt.agents.tool_executor._record_proposed", return_value=True), patch(
+            "docsgpt.agents.tool_executor._mark_executed"
+        ):
+            parser.return_value.parse_args.return_value = ("t1", "search", {})
+            events = list(executor._execute({"t1": tool}, call, "OpenAILLM"))
+        final = events[-1]["data"]
+        assert final["connector_key"] == "mcp:notion"
+        assert final["connector_name"] == "Notion"
+        assert final["access"] == "read"
+        assert "alice@example.com" not in json.dumps(events)
+
+    def test_built_in_tools_carry_no_connector(self):
+        executor = _executor("alice")
+        assert executor._resolve_connection({"id": "x", "name": "memory"}) is None
+
+    def test_citations_name_the_connector(self, pg_conn):
+        from docsgpt.connectors.attribution import connector_labels
+
+        cid = _connection(pg_conn, provider="google_drive", auth_kind="oauth")
+        source = str(pg_conn.execute(text(
+            "INSERT INTO sources (user_id, name, connection_id) VALUES ('alice', 'Handbook', CAST(:c AS uuid)) "
+            "RETURNING id"
+        ), {"c": cid}).scalar())
+        upload = str(pg_conn.execute(text(
+            "INSERT INTO sources (user_id, name) VALUES ('alice', 'Upload') RETURNING id"
+        )).scalar())
+        with _db(pg_conn):
+            labels = connector_labels([source, upload, "not-a-uuid"])
+        assert labels == {
+            source: {"connector_key": "google_drive", "connector_name": "Google Drive", "show_links": True},
+        }
+
+    def test_citations_follow_the_sources_link_switch(self, pg_conn):
+        from docsgpt.connectors.attribution import connector_labels
+
+        cid = _connection(pg_conn, provider="google_drive", auth_kind="oauth")
+        source = str(pg_conn.execute(text(
+            "INSERT INTO sources (user_id, name, connection_id, config) "
+            "VALUES ('alice', 'Handbook', CAST(:c AS uuid), CAST(:cfg AS jsonb)) RETURNING id"
+        ), {"c": cid, "cfg": json.dumps({"retrieval": {"show_links": False}})}).scalar())
+        with _db(pg_conn):
+            labels = connector_labels([source])
+        assert labels[source]["show_links"] is False
+
+    @pytest.mark.parametrize("show_links, url, expected", [
+        (True, "https://drive.google.com/file/d/1/view", "https://drive.google.com/file/d/1/view"),
+        (False, "https://drive.google.com/file/d/1/view", None),
+        (True, "javascript:alert(1)", None),
+        (True, None, None),
+    ])
+    def test_retrieved_chunk_carries_its_link_when_the_source_shows_links(self, show_links, url, expected):
+        from docsgpt.connectors.attribution import ConnectorLabelCache
+
+        found = {"s1": {"connector_key": "google_drive", "connector_name": "Google Drive", "show_links": show_links}}
+        with patch("docsgpt.connectors.attribution.connector_labels", return_value=found), \
+                patch("docsgpt.connectors.attribution.source_names", return_value={}):
+            labels = ConnectorLabelCache().for_source("s1", {"url": url} if url else {})
+        assert labels.get("url") == expected
+        assert labels["connector_key"] == "google_drive"
+        assert "show_links" not in labels
+
+    def test_uploaded_chunk_gets_no_link(self):
+        from docsgpt.connectors.attribution import ConnectorLabelCache
+
+        with patch("docsgpt.connectors.attribution.connector_labels", return_value={}), \
+                patch("docsgpt.connectors.attribution.source_names", return_value={}):
+            assert ConnectorLabelCache().for_source("s1", {"url": "https://example.com/x"}) == {}
+
+    def test_source_names_cover_uploads_and_synced_sources(self, pg_conn):
+        from docsgpt.connectors.attribution import source_names
+
+        cid = _connection(pg_conn, provider="google_drive", auth_kind="oauth")
+        synced = str(pg_conn.execute(text(
+            "INSERT INTO sources (user_id, name, connection_id) VALUES ('alice', 'Handbook', CAST(:c AS uuid)) "
+            "RETURNING id"
+        ), {"c": cid}).scalar())
+        upload = str(pg_conn.execute(text(
+            "INSERT INTO sources (user_id, name) VALUES ('alice', 'test-1') RETURNING id"
+        )).scalar())
+        with _db(pg_conn):
+            names = source_names([synced, upload, "not-a-uuid"])
+        assert names == {synced: "Handbook", upload: "test-1"}
+
+    def test_retrieved_chunk_carries_its_source_name(self):
+        from docsgpt.connectors.attribution import ConnectorLabelCache
+
+        with patch("docsgpt.connectors.attribution.connector_labels", return_value={}), \
+                patch("docsgpt.connectors.attribution.source_names", return_value={"s1": "test-1"}) as lookup:
+            cache = ConnectorLabelCache()
+            first = cache.for_source("s1")
+            again = cache.for_source("s1")
+        assert first == again == {"source_name": "test-1"}
+        assert lookup.call_count == 1
+
+    def test_prefetch_looks_up_every_source_in_one_query_each(self):
+        from docsgpt.connectors.attribution import ConnectorLabelCache
+
+        found = {"s1": {"connector_key": "google_drive", "connector_name": "Google Drive", "show_links": False}}
+        with patch("docsgpt.connectors.attribution.connector_labels", return_value=found) as labels, \
+                patch("docsgpt.connectors.attribution.source_names",
+                      return_value={"s1": "Handbook", "s2": "test-1"}) as names:
+            cache = ConnectorLabelCache()
+            cache.prefetch(["s1", "s2", "s3", None, "s1"])
+            cache.prefetch(["s2"])
+            got = {sid: cache.for_source(sid) for sid in ("s1", "s2", "s3")}
+        labels.assert_called_once_with(["s1", "s2", "s3"])
+        names.assert_called_once_with(["s1", "s2", "s3"])
+        assert got == {
+            "s1": {"connector_key": "google_drive", "connector_name": "Google Drive", "source_name": "Handbook"},
+            "s2": {"source_name": "test-1"},
+            "s3": {},
+        }
+
+    def test_prefetch_never_raises(self):
+        from docsgpt.connectors.attribution import ConnectorLabelCache
+
+        with patch("docsgpt.connectors.attribution.connector_labels", side_effect=RuntimeError("db down")), \
+                patch("docsgpt.connectors.attribution.source_names", return_value={}):
+            cache = ConnectorLabelCache()
+            cache.prefetch(["s1"])
+        with patch("docsgpt.connectors.attribution.connector_labels", return_value={}), \
+                patch("docsgpt.connectors.attribution.source_names", return_value={"s1": "test-1"}):
+            # A failed prefetch caches nothing, so the per-source lookup still runs.
+            assert cache.for_source("s1") == {"source_name": "test-1"}
+
+    def test_client_sources_leave_out_the_knowledge_name(self):
+        from docsgpt.connectors.attribution import client_sources
+
+        docs = [{"text": "x", "source_name": "test-1", "connector_name": "Google Drive"}, "not-a-dict"]
+        sent = client_sources(docs)
+        assert sent == [{"text": "x", "connector_name": "Google Drive"}, "not-a-dict"]
+        # The caller's chunks still carry the name for the prompt.
+        assert docs[0]["source_name"] == "test-1"
+
+    def test_client_sources_use_matched_text_for_the_snippet(self):
+        from docsgpt.connectors.attribution import client_sources
+
+        docs = [{"text": "PARENT CHILD", "matched_text": "CHILD", "filename": "a.pdf"}]
+
+        sent = client_sources(docs)
+
+        assert sent == [{"text": "CHILD", "filename": "a.pdf"}]
+        assert docs[0]["text"] == "PARENT CHILD"
+        assert docs[0]["matched_text"] == "CHILD"
+
+    @pytest.mark.parametrize("matched", [None, ""])
+    def test_client_sources_ignore_empty_matched_text(self, matched):
+        from docsgpt.connectors.attribution import client_sources
+
+        docs = [{"text": "PARENT", "matched_text": matched, "filename": "a.pdf"}]
+
+        assert client_sources(docs) == [{"text": "PARENT", "filename": "a.pdf"}]
+
+    def test_client_sources_are_idempotent(self):
+        from docsgpt.connectors.attribution import client_sources
+
+        docs = [{"text": "PARENT CHILD", "matched_text": "CHILD", "filename": "a.pdf"}]
+
+        once = client_sources(docs)
+
+        assert client_sources(once) == once
+
+    def test_client_sources_ignore_matched_text_not_in_current_text(self):
+        from docsgpt.connectors.attribution import client_sources
+
+        docs = [{"text": "Guardrail-screened parent", "matched_text": "raw child", "filename": "a.pdf"}]
+
+        assert client_sources(docs) == [{"text": "Guardrail-screened parent", "filename": "a.pdf"}]
+
+    def test_client_sources_without_matched_text_are_unchanged(self):
+        from docsgpt.connectors.attribution import client_sources
+
+        docs = [{"text": "standalone chunk", "filename": "a.pdf"}]
+
+        assert client_sources(docs) == docs
+
+    @pytest.mark.parametrize("docs", [None, [], "oops"])
+    def test_client_sources_pass_non_lists_through(self, docs):
+        from docsgpt.connectors.attribution import client_sources
+
+        assert client_sources(docs) == docs
+
+    def test_classic_retriever_stamps_connector(self, pg_conn):
+        from docsgpt.retriever.classic_rag import ClassicRAG
+
+        retriever = ClassicRAG.__new__(ClassicRAG)
+        with patch("docsgpt.connectors.attribution.connector_labels",
+                   return_value={"s1": {"connector_key": "google_drive", "connector_name": "Google Drive",
+                                        "show_links": True}}) as lookup, \
+                patch("docsgpt.connectors.attribution.source_names", return_value={}):
+            first = retriever._connector_labels.for_source("s1")
+            again = retriever._connector_labels.for_source("s1")
+        assert first == again == {"connector_key": "google_drive", "connector_name": "Google Drive"}
+        assert lookup.call_count == 1
