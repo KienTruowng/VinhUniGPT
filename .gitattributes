@@ -4,6 +4,7 @@
 # Preserve LF for Linux scripts and tokenizer files
 *.sh text eol=lf
 *.tiktoken text eol=lf
+frontend/src/locale/*.json text eol=lf
 
 # Preserve the published classifier checksum and binary PDF offsets.
 tests/fixtures/decisions/questions.json text eol=lf

@@ -64,7 +64,6 @@ export const fetchSharedAnswer = createAsyncThunk<Answer, { question: string }>(
               dispatch(saveToLocalStorage());
             } else if (data.type === 'thought') {
               const result = data.thought;
-              console.log('thought', result);
               dispatch(
                 updateThought({
                   index: state.sharedConversation.queries.length - 1,

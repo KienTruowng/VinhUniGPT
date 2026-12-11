@@ -28,3 +28,12 @@ Gói nguồn yêu cầu `ENCRYPTION_SECRET_KEY` riêng để mã hóa thông tin
 Pilot giữ Qwen 2B với context 8.192 trong Ollama. Tag nội bộ `qwen3.5:2b-vinhunigpt-8k` cần được chuẩn bị trên máy đích theo cấu hình của đơn vị. Kho model, gói OCR bổ sung, dữ liệu và bí mật triển khai được cấp qua kênh quản trị riêng. Cấu hình Gemini dùng tệp riêng của backend và được cấp quyền theo chính sách. Mặc định lớp campus khóa egress Gemini. [Cấu hình campus](deployment/docker-compose.campus.yaml) · [Tùy chọn model](deployment/docker-compose.campus.qwen8k.yaml)
 
 Tổ chức môi trường LAN bằng cổng HTTPS nội bộ và firewall giới hạn theo ip hoặc subnet được cấp phép. Giữ xác thực ứng dụng, PostgreSQL, Redis và Ollama trong ranh giới dịch vụ. [Kiến trúc](ARCHITECTURE.md)
+
+## Build image pilot từ nhánh chính thức
+
+Trên máy có image R80 dự phòng, đối chiếu ID `sha256:789c696df4dd944987e7abaa02f30d77af5cf7020f21dd1ae088dd0071f3858f` trước khi build. Dockerfile dùng native dependency và model đã có từ image nền, thay toàn bộ mã ứng dụng và build lại frontend bằng Node.js 22 từ checkout. Checkout ít nhất cần đủ tệp của tag `v2.0-r80-clean-pilot`.
+
+```powershell
+$revision = git rev-parse HEAD
+docker build -f deployment/Dockerfile.r80-clean --build-arg RUNTIME_BASE=vinhgpt-backend:2.0-hardening-20261211-r80-qa --build-arg SOURCE_REV=$revision -t vinhgpt-backend:2.0-r80-clean-pilot .
+```

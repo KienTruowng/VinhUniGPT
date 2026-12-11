@@ -64,8 +64,7 @@ const RUN_LOG = Array.from(
     `09:30:${String(index * 3).padStart(2, '0')}  lookup_lane_rates  lane ${index + 1} of 18 priced`,
 ).join('\n');
 
-const MCP_URL =
-  'https://example.invalid/mcp?token=<your-token>';
+const MCP_URL = 'https://example.invalid/mcp?token=<your-token>';
 
 const CURL_COMMAND = `curl -X POST https://docsgpt.meridianfreight.example/api/answer \\
   -H "Authorization: Bearer $DOCSGPT_API_KEY" -d '{"question": "Renewal terms?"}'`;

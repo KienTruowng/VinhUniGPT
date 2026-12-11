@@ -1,0 +1,23 @@
+# The locked runtime base supplies native dependencies and offline models.
+# Replace its entire application tree and build Web assets from this checkout.
+ARG RUNTIME_BASE=vinhgpt-backend:2.0-hardening-20261211-r80-qa
+FROM --platform=$BUILDPLATFORM node:22-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS ui
+WORKDIR /src
+COPY frontend/package.json frontend/package-lock.json frontend/
+RUN cd frontend && npm ci --include=dev --no-audit --no-fund
+COPY frontend/ frontend/
+COPY scripts/build_frontend.sh scripts/
+RUN mkdir docsgpt && bash scripts/build_frontend.sh
+
+FROM ${RUNTIME_BASE}
+ARG SOURCE_REV
+LABEL org.opencontainers.image.revision=${SOURCE_REV} \
+      org.opencontainers.image.source="https://github.com/KienTruowng/VinhUniGPT" \
+      org.vinhunigpt.database.revision="0080_vinhgpt_regulation_graph"
+USER root
+RUN rm -rf /app/docsgpt /app/vinhgpt
+COPY --chown=appuser:appuser docsgpt/ /app/docsgpt/
+COPY --chown=appuser:appuser vinhgpt/ /app/vinhgpt/
+COPY --from=ui --chown=appuser:appuser /src/docsgpt/static/ /app/docsgpt/static/
+USER appuser
+RUN test -n "$SOURCE_REV" && python -m compileall -q /app/docsgpt /app/vinhgpt

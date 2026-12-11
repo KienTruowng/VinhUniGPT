@@ -240,12 +240,14 @@ dist/
 !**/.env.example
 !/frontend/.env.development
 !/frontend/.env.production
+!/extensions/chatwoot/.env_sample
 **/qa-credentials*.json
 **/*credentials.local.*
 **/backups/
 **/secrets/
 **/.ollama/
-**/models/
+/models/
+**/model_weights/
 **/.expo/
 **/.cache/
 **/vectors/
@@ -255,6 +257,8 @@ dist/
 *.faiss
 *.gguf
 *.safetensors
+*.onnx
+*.ckpt
 *.pem
 *.key
 *.pfx

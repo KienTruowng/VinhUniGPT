@@ -2,7 +2,7 @@
 param(
     [ValidateSet('Deploy', 'Rollback')][string] $Action = 'Deploy',
     [string] $Candidate = 'vinhgpt-backend:2.0-final-20261208-r13',
-    [string] $SpeechModel = 'D:\Enterprise-Knowledge-AI\models\faster-whisper-small',
+    [string] $SpeechModel = (Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) 'models/faster-whisper-small'),
     [switch] $Qwen8k
 )
 

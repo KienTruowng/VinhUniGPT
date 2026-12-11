@@ -8,7 +8,7 @@ import {
 } from '../models/misc';
 import { GetConversationsResult, ConversationSummary } from './types';
 
-//Fetches all JSON objects from the source. We only use the objects with the "model" property in SelectDocsModal.tsx. Hopefully can clean up the source file later.
+/** Return the sources visible to the current account. */
 export async function getDocs(token: string | null): Promise<Doc[] | null> {
   try {
     const response = await userService.getDocs(token);
@@ -20,8 +20,7 @@ export async function getDocs(token: string | null): Promise<Doc[] | null> {
     });
 
     return docs;
-  } catch (error) {
-    console.log(error);
+  } catch {
     return null;
   }
 }
@@ -90,8 +89,7 @@ export async function getDocsWithPagination(
       subtreeTotal: data.subtree_total,
       originCounts: data.origin_counts,
     };
-  } catch (error) {
-    console.log(error);
+  } catch {
     return null;
   }
 }
